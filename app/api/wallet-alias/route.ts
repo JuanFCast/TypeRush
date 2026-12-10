@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { aliasOfWallet, setWalletAlias } from "@/lib/identity";
+import { aliasOfWallet, isAliasAvailable, setWalletAlias } from "@/lib/identity";
+import { isAddressLikeName } from "@/lib/displayName";
 import { requireIdentity } from "@/lib/privyServer";
 import { hasSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -20,17 +21,29 @@ const ADDR_RE = /^0x[0-9a-f]{40}$/i;
  * jugó cada ronda está en la cadena.
  */
 
-/** GET /api/wallet-alias?address=0x… → `{ alias }` (null si no tiene). */
+/**
+ * GET /api/wallet-alias?address=0x… → `{ alias }` (null si no tiene).
+ * GET /api/wallet-alias?address=0x…&alias=Nombre → `{ available }`: ¿puede esa
+ * wallet quedarse con ese nombre? Se pregunta ANTES de jugar, para que nadie
+ * pague una partida con un nombre que luego no se le puede poner.
+ */
 export async function GET(req: Request) {
   if (!hasSupabaseAdmin()) {
     return NextResponse.json({ error: "no-database" }, { status: 503 });
   }
-  const address = new URL(req.url).searchParams.get("address") ?? "";
+  const params = new URL(req.url).searchParams;
+  const address = params.get("address") ?? "";
   if (!ADDR_RE.test(address)) {
     return NextResponse.json({ error: "invalid_address" }, { status: 400 });
   }
   try {
-    return NextResponse.json({ alias: await aliasOfWallet(address) });
+    const wanted = params.get("alias");
+    if (wanted !== null) {
+      return NextResponse.json({ available: await isAliasAvailable(wanted, address) });
+    }
+    const alias = await aliasOfWallet(address);
+    // Un "alias" con forma de dirección no es un nombre: para la app, no tiene.
+    return NextResponse.json({ alias: alias && !isAddressLikeName(alias) ? alias : null });
   } catch {
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }

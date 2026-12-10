@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { celo } from "viem/chains";
 import { useReadContract } from "wagmi";
 import { useI18n } from "@/lib/i18n/client";
@@ -31,6 +31,22 @@ import { useWalletSession } from "@/lib/walletSession";
 import { buildPassage, type ChallengeId, type ModeId } from "@/lib/passages";
 import { useWelcomeGas } from "./WelcomeGasBridge";
 import TypeRushBolt from "./brand/TypeRushBolt";
+import {
+  initialDraft,
+  nameVerdict,
+  needsNameBeforePlay,
+  statusFromResponse,
+  type AliasStatus,
+} from "@/lib/aliasGate";
+import { ALIAS_MAX, ALIAS_MIN } from "@/lib/alias";
+import { getPlayerName, savePlayerName } from "@/lib/player";
+
+/** Error de nombre → clave del diccionario. */
+const NAME_ERROR_KEY: Record<string, MessageKey> = {
+  alias_too_short: "error.alias_too_short",
+  alias_chars: "error.alias_chars",
+  alias_taken: "error.alias_taken",
+};
 
 /**
  * Botón de jugar contra V3: firma `play()` y, solo si el servidor verificó la
@@ -76,6 +92,34 @@ export default function PlayV3Button({
   const practice = isDevPractice();
   const enabled = isV3Enabled();
   const address = wallet.address;
+
+  // Nombre para el ranking (modelo de Avíspate, ver `lib/aliasGate.ts`): si la
+  // wallet no tiene alias, se pide aquí, antes de firmar nada, y viaja con la
+  // jugada. Sin él el ranking y el Historial eran una lista de "Jugador".
+  const [aliasStatus, setAliasStatus] = useState<AliasStatus>({ kind: "unknown" });
+  const [nameDraft, setNameDraft] = useState("");
+  const [nameError, setNameError] = useState<MessageKey | null>(null);
+  useEffect(() => {
+    // localStorage no existe en el servidor: se lee aquí, no al pintar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNameDraft((d) => d || initialDraft(getPlayerName()));
+  }, []);
+  useEffect(() => {
+    if (!enabled || practice || !address) return;
+    let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAliasStatus({ kind: "unknown" });
+    fetch(`/api/wallet-alias?address=${address}`)
+      .then(async (r) => statusFromResponse(r.ok, await r.json().catch(() => null)))
+      .catch(() => ({ kind: "unreadable" }) as AliasStatus)
+      .then((st) => {
+        if (!cancelled) setAliasStatus(st);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [address, enabled, practice]);
+  const needsName = needsNameBeforePlay(aliasStatus);
 
   // Partida gratis del día, según el CONTRATO. `undefined` = todavía no se sabe.
   // En práctica local no hace falta preguntarle a la cadena.
@@ -169,10 +213,39 @@ export default function PlayV3Button({
         ? t("play.entry.paid", { amount: price })
         : t("play.entry.checking");
 
+  /** ¿Puede esta wallet quedarse con el nombre? `null` si no se pudo preguntar. */
+  const isNameFree = async (name: string): Promise<boolean | null> => {
+    try {
+      const r = await fetch(
+        `/api/wallet-alias?address=${address}&alias=${encodeURIComponent(name)}`,
+      );
+      if (!r.ok) return null;
+      const d = (await r.json()) as { available?: boolean };
+      return typeof d.available === "boolean" ? d.available : null;
+    } catch {
+      return null;
+    }
+  };
+
   const start = async () => {
     setError(null);
+    setNameError(null);
     setStage("checking");
-    const res = await play(mode, challengeId, token, setStage);
+
+    // Primero el nombre, con el dinero todavía en la wallet del jugador.
+    let alias: string | undefined;
+    if (needsName) {
+      const verdict = nameVerdict(nameDraft, await isNameFree(nameDraft.trim()));
+      if (!verdict.ok) {
+        setStage(null);
+        setNameError(NAME_ERROR_KEY[verdict.error] ?? "error.alias_chars");
+        return;
+      }
+      alias = verdict.value;
+      savePlayerName(alias);
+    }
+
+    const res = await play(mode, challengeId, token, setStage, alias);
     setStage(null);
     // La partida acaba de consumir (o no) la gratis del día: que el botón lo
     // refleje sin esperar a que alguien recargue la pantalla.
@@ -193,6 +266,9 @@ export default function PlayV3Button({
       }
       setError({ key: PLAY_ERROR_KEY[res.error] });
       return;
+    }
+    if (alias && (res.aliasOutcome === "saved" || res.aliasOutcome === "kept")) {
+      setAliasStatus({ kind: "has", alias });
     }
     onReady({ txHash: res.txHash, passage: res.passage, wasFree: res.wasFree });
   };
@@ -231,6 +307,35 @@ export default function PlayV3Button({
         </div>
       )}
 
+      {needsName && (
+        <div className="flex flex-col gap-1.5 rounded-xl border border-brand bg-brand-soft p-3">
+          <label htmlFor="play-alias" className="text-sm font-bold text-brand-deep">
+            {t("alias.gate.title")}
+          </label>
+          <input
+            id="play-alias"
+            value={nameDraft}
+            onChange={(e) => {
+              setNameDraft(e.target.value);
+              setNameError(null);
+            }}
+            maxLength={ALIAS_MAX}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+            placeholder={t("alias.placeholder")}
+            className="h-11 rounded-xl border border-line bg-surface px-3 text-base text-ink outline-none focus:border-brand"
+          />
+          <p
+            className={`text-xs ${nameError ? "text-danger" : "text-muted"}`}
+            aria-live="polite"
+          >
+            {nameError ? t(nameError, { min: String(ALIAS_MIN) }) : t("alias.gate.hint")}
+          </p>
+        </div>
+      )}
+
       <p
         aria-live="polite"
         className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3 py-2 text-center text-sm font-bold text-ink"
@@ -241,7 +346,13 @@ export default function PlayV3Button({
       <button
         type="button"
         onClick={() => void start()}
-        disabled={busy || noWallet || waitingGas || entryState === "checking"}
+        disabled={
+          busy ||
+          noWallet ||
+          waitingGas ||
+          entryState === "checking" ||
+          (needsName && nameDraft.trim().length < ALIAS_MIN)
+        }
         className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep text-lg font-extrabold text-white shadow-pop transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {!stage && !waitingGas && !noWallet && (

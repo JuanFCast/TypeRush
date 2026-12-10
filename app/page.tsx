@@ -16,6 +16,8 @@ import ClaimBanner from "@/components/ClaimBanner";
 import { useI18n } from "@/lib/i18n/client";
 import {
   ChallengeId,
+  DEFAULT_CHALLENGE,
+  DEFAULT_MODE,
   getChallenge,
   getChallengesByMode,
   getMode,
@@ -23,7 +25,7 @@ import {
 } from "@/lib/passages";
 
 export default function Page() {
-  const { t, tError, lang } = useI18n();
+  const { t, tError } = useI18n();
   const {
     status,
     passage,
@@ -45,12 +47,11 @@ export default function Page() {
   } = useTypeRush();
 
   // Modalidad y reto viven en el lobby, no en pantallas encadenadas: la app
-  // abre directamente sobre el reto del día. La modalidad arranca en el idioma
-  // en el que se está leyendo la app, que es lo que el jugador espera teclear.
-  const [mode, setMode] = useState<ModeId>(() => lang);
-  const [challengeId, setChallengeId] = useState<ChallengeId>(
-    () => getChallengesByMode(lang)[0]?.id ?? "motivacionEs",
-  );
+  // abre directamente sobre el reto del día. Desde 2026-12-10 se arranca SIEMPRE
+  // en inglés, también con la app en español: tras el lanzamiento en MiniPay
+  // casi nadie escogió teclear en español. El español sigue a un toque.
+  const [mode, setMode] = useState<ModeId>(DEFAULT_MODE);
+  const [challengeId, setChallengeId] = useState<ChallengeId>(DEFAULT_CHALLENGE);
 
   // El modo (idioma del TEXTO a teclear) y el idioma de la app son estados
   // independientes a propósito: elegir "English" aquí NUNCA toca el idioma de
@@ -59,7 +60,7 @@ export default function Page() {
   // (`components/profile/ProfilePreferences.tsx`).
   const onModeChange = (next: ModeId) => {
     setMode(next);
-    setChallengeId(getChallengesByMode(next)[0]?.id ?? "motivacionEs");
+    setChallengeId(getChallengesByMode(next)[0]?.id ?? DEFAULT_CHALLENGE);
   };
 
   // Teclado "cebador": SOLO para escritorio (ver `beginV3Race`). En escritorio

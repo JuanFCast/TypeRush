@@ -626,8 +626,40 @@ pays any wallet with `played[day][mode]`; only the robot's choice of winner chan
   the list; entries are identified by tx hash, never by wallet. Historial shows "won by draw among N
   tickets · Verify". If the columns are missing, `persist` retries without them (payout never waits)
   and `/api/history` falls back too.
-- ⚠️ **To deploy:** run `supabase/v3_draw.sql` **before round 20798 closes** (2026-12-11, 7 p.m.).
+- ✅ `supabase/v3_draw.sql` was run in production on 2026-12-10 (columns added, pg_cron moved to
+  00:13 / 00:17 UTC, verified with `select jobname, schedule from cron.job`).
 - Validated against mainnet on day 20796 (dry): first block ≥ 00:12:00 found exactly, ~4 s.
+
+### English first (2026-12-10)
+
+Launch day: 731 of 741 players started in English; the Spanish pot got 1 paid race. So:
+- **The lobby always opens on the English typing mode** (`DEFAULT_MODE = "en"`, first in `MODES`),
+  even when the app reads in Spanish — this supersedes "the mode starts in the UI language" below.
+  Spanish is one tap away and keeps its own ranking and pot.
+- **`DEFAULT_LANG = "en"`**: when the device's language is neither es nor en (or missing), the UI is
+  English. A Spanish device still gets Spanish UI.
+- Two new English challenges come first: **Fun facts** (`funFactsEn`, verifiable facts only) and
+  **Just for laughs** (`funnyEn`, original silly lines). Passages avoid apostrophes, quotes and
+  hyphens on purpose: phone keyboards swap them for typographic ones (’ “ —) that never match.
+- e2e `i18n.mjs` / `es.mjs` now expect English first and click "Español" to reach Spanish.
+
+### A name before the first play (2026-12-10) — Avíspate's model
+
+Only 38 of 748 launch players had an alias, so ranking and Historial were a wall of "Jugador": the
+alias went optional on 2026-08-09, and MiniPay forbids showing addresses. Avíspate never lets a
+wallet play without a name (`checkAliasBeforePaying` + `/api/scores` `alias_required`); TypeRush now
+does the same. **This supersedes "The alias is optional now" below.**
+
+- `PlayV3Button` asks `GET /api/wallet-alias?address=`; if the wallet has no alias it shows "Elige tu
+  nombre para el ranking" above the CTA (disabled until ≥ 2 chars). On click, **before any
+  signature**, `GET /api/wallet-alias?address=&alias=` checks availability; taken → error, nothing
+  charged. Rules in `lib/aliasGate.ts` (`tests/alias-gate.test.mjs`). If the status read fails the
+  game is NOT blocked (fail-open, like Avíspate).
+- The name travels with the play: `/api/plays` body `alias` → `claimAliasIfEmpty(wallet from the
+  on-chain log, alias)` (`lib/identity.ts`). It **only writes when the wallet has no alias** (an
+  address-shaped one counts as none), so it can't rename anyone, and it never fails the
+  registration — the play is already charged. Response field `alias`: saved/kept/taken/invalid/error.
+- Renaming afterwards is still Perfil's `AliasEditor` (wallet session earned by playing).
 
 ### Typing rhythm check (added 2026-12-09) — after the MiniPay launch
 

@@ -115,6 +115,8 @@ export type PlayResult =
       /** Texto canónico que emitió el servidor. Es el que se puntúa. */
       passage: string;
       day: number;
+      /** Qué pasó con el nombre enviado: saved / kept / taken / invalid / error. */
+      aliasOutcome?: string | null;
     }
   | { ok: false; error: PlayError; short?: Shortfall };
 
@@ -140,6 +142,8 @@ export function usePlayV3() {
       challengeId: string,
       tokenId: TokenId,
       onStage: (s: PlayStage) => void = () => {},
+      /** Nombre para el ranking si la wallet aún no tiene (modelo Avíspate). */
+      alias?: string,
     ): Promise<PlayResult> => {
       if (!isV3Enabled()) return { ok: false, error: "not-configured" };
       if (!address) return { ok: false, error: "no-wallet" };
@@ -339,13 +343,14 @@ export function usePlayV3() {
         const res = await fetch("/api/plays", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ txHash, challengeId }),
+          body: JSON.stringify({ txHash, challengeId, alias }),
         });
         const data = (await res.json().catch(() => ({}))) as {
           passage?: string;
           wasFree?: boolean;
           day?: number;
           error?: string;
+          alias?: string | null;
         };
         if (!res.ok || !data.passage) {
           return { ok: false, error: "register-failed" };
@@ -364,6 +369,7 @@ export function usePlayV3() {
           wasFree: data.wasFree ?? free,
           passage: data.passage,
           day: data.day ?? 0,
+          aliasOutcome: data.alias ?? null,
         };
       } catch (e) {
         // Por CÓDIGO y nombre de error, nunca por el texto (cambia con el

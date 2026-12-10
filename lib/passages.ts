@@ -17,6 +17,8 @@ export type ChallengeId =
   | "motivacionEs"
   | "noticiasEs"
   | "cryptoEs"
+  | "funFactsEn"
+  | "funnyEn"
   | "motivationEn"
   | "dailyEn";
 
@@ -41,18 +43,21 @@ export type Mode = {
   icon: string;
 };
 
+// Inglés PRIMERO (2026-12-10): el día del lanzamiento en MiniPay, 731 de 741
+// jugadores empezaron en inglés y el pozo en español recibió 1 partida pagada.
+// El orden de esta lista es el orden del selector.
 export const MODES: Mode[] = [
-  {
-    id: "es",
-    labelKey: "mode.es",
-    descriptionKey: "mode.es.description",
-    icon: "🇪🇸",
-  },
   {
     id: "en",
     labelKey: "mode.en",
     descriptionKey: "mode.en.description",
     icon: "🇺🇸",
+  },
+  {
+    id: "es",
+    labelKey: "mode.es",
+    descriptionKey: "mode.es.description",
+    icon: "🇪🇸",
   },
 ];
 
@@ -116,6 +121,51 @@ export const CHALLENGES: Challenge[] = [
     ],
   },
   // ---- English ----
+  // Los dos primeros se escribieron para que escribir sea entretenido. Sin
+  // apóstrofos, comillas ni guiones a propósito: el teclado del celular los
+  // cambia por versiones "tipográficas" (’ “ —) que no coinciden con el texto y
+  // cuentan como error aunque el jugador haya tecleado bien.
+  {
+    id: "funFactsEn",
+    modeId: "en",
+    titleKey: "challenge.funFactsEn.title",
+    descriptionKey: "challenge.funFactsEn.description",
+    ranking: [],
+    // Datos reales y comprobables, no leyendas de internet.
+    clauses: [
+      "Octopuses have three hearts and their blood is blue.",
+      "A group of flamingos is called a flamboyance.",
+      "Bananas are berries, but strawberries are not.",
+      "Sea otters hold hands while they sleep so they do not drift apart.",
+      "Wombats leave poop shaped like little cubes.",
+      "A day on Venus lasts longer than a whole year there.",
+      "Butterflies taste their food with their feet.",
+      "The Eiffel Tower grows a little taller on hot summer days.",
+      "The unicorn is the national animal of Scotland.",
+      "Koalas can sleep for up to twenty hours a day.",
+      "Some penguins give a pebble to the one they want as a partner.",
+      "Honey found in ancient tombs was still safe to eat.",
+    ],
+  },
+  {
+    id: "funnyEn",
+    modeId: "en",
+    titleKey: "challenge.funnyEn.title",
+    descriptionKey: "challenge.funnyEn.description",
+    ranking: [],
+    clauses: [
+      "My cat thinks the keyboard is a warm bed made just for her.",
+      "I told my plant a joke and now it will not stop growing.",
+      "A penguin walked into the office and asked for the internet password.",
+      "My alarm clock and I are not on speaking terms this week.",
+      "The robot vacuum chased the dog around the kitchen again.",
+      "Grandma beat everyone at video games and asked for a rematch.",
+      "I tried to type fast, but my thumbs started a dance party.",
+      "The pizza arrived before I finished ordering, which felt suspicious.",
+      "My phone battery dies faster than my plans for the weekend.",
+      "The chicken crossed the road just to prove everyone wrong.",
+    ],
+  },
   {
     id: "motivationEn",
     modeId: "en",
@@ -156,8 +206,8 @@ export const CHALLENGES: Challenge[] = [
   },
 ];
 
-export const DEFAULT_MODE: ModeId = "es";
-export const DEFAULT_CHALLENGE: ChallengeId = "motivacionEs";
+export const DEFAULT_MODE: ModeId = "en";
+export const DEFAULT_CHALLENGE: ChallengeId = "funFactsEn";
 
 export const ALL_CHALLENGE_IDS: ChallengeId[] = CHALLENGES.map((c) => c.id);
 

@@ -5,8 +5,12 @@ import { CELO_TRANSPORT } from "@/lib/chain";
 import { GAMEV3_ABI, USDT_ADDRESS, modeKey } from "@/lib/contractsV3";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { optionalIdentity } from "@/lib/privyServer";
-import { resolveProfile } from "@/lib/identity";
 import { buildPassage, getChallenge, type ChallengeId } from "@/lib/passages";
+import {
+  claimAliasIfEmpty,
+  resolveProfile,
+  type ClaimAliasOutcome,
+} from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +50,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     txHash?: string;
     challengeId?: string;
+    /** Nombre para el ranking si la wallet todavía no tiene (ver abajo). */
+    alias?: string;
   };
   const txHash = body.txHash?.toLowerCase();
   if (!txHash || !TX_RE.test(txHash)) {
@@ -62,6 +68,7 @@ export async function POST(req: Request) {
     .maybeSingle();
   if (existing) {
     return NextResponse.json({
+      alias: await maybeClaimAlias(String(existing.wallet), body.alias),
       status: "already-registered",
       day: Number(existing.onchain_day),
       mode: existing.mode_id,
@@ -199,6 +206,7 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({
+    alias: await maybeClaimAlias(play.player, body.alias),
     status: "registered",
     day: play.day,
     mode,
@@ -206,4 +214,18 @@ export async function POST(req: Request) {
     wallet: play.player,
     passage,
   });
+}
+
+/**
+ * Nombre que viaja con la jugada (modelo de Avíspate). Solo se pone si la
+ * wallet aún no tiene uno, y la wallet es la que la CADENA dice que jugó —
+ * nunca una que mande el cliente. Nunca hace fallar el registro: la partida ya
+ * está cobrada y el texto tiene que llegar igual.
+ */
+async function maybeClaimAlias(
+  wallet: string,
+  alias: unknown,
+): Promise<ClaimAliasOutcome | null> {
+  if (typeof alias !== "string" || !alias.trim()) return null;
+  return claimAliasIfEmpty(wallet, alias);
 }

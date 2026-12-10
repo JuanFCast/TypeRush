@@ -26,7 +26,10 @@ export type Lang = "es" | "en";
 
 export const LANGS: readonly Lang[] = ["es", "en"];
 /** Fallback cuando el dispositivo no pide ni español ni inglés. */
-export const DEFAULT_LANG: Lang = "es";
+// Inglés cuando el dispositivo no dice nada que entendamos (2026-12-10): la
+// gran mayoría de jugadores de MiniPay no habla español. Un dispositivo en
+// español sigue recibiendo la app en español.
+export const DEFAULT_LANG: Lang = "en";
 
 /** Cookie con la elección manual del jugador. La leen el servidor y el cliente. */
 export const LANG_COOKIE = "typerush_lang";

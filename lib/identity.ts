@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAddress } from "viem";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 import { aliasKey, validateAlias } from "./alias";
+import { isAddressLikeName } from "./displayName";
 import type { PrivyIdentity } from "./privyServer";
 
 /**
@@ -305,4 +306,60 @@ export async function setWalletAlias(
       privyId: null,
     },
   };
+}
+
+/**
+ * ¿Puede ESTA wallet quedarse con este alias? Libre, o ya es suyo.
+ *
+ * Es solo para avisar ANTES de jugar (como `checkAliasBeforePaying` de
+ * Avíspate). La palabra final la tiene la base de datos al guardar: entre "está
+ * libre" y "lo guardo" cabe otra persona eligiendo el mismo.
+ */
+export async function isAliasAvailable(
+  alias: string,
+  address: string,
+  db: SupabaseClient = getSupabaseAdmin(),
+): Promise<boolean> {
+  const check = validateAlias(alias);
+  if (!check.ok) return false;
+  const { data, error } = await db
+    .from("player_profiles")
+    .select("wallet_address")
+    .eq("player_name_key", aliasKey(check.value))
+    .limit(5);
+  if (error) throw new Error(error.message);
+  const mine = new Set(walletVariants(address).map((w) => w.toLowerCase()));
+  return (data ?? []).every((r) =>
+    mine.has(String(r.wallet_address ?? "").toLowerCase()),
+  );
+}
+
+export type ClaimAliasOutcome = "saved" | "kept" | "taken" | "invalid" | "error";
+
+/**
+ * Pone el alias a una wallet que todavía NO tiene uno. Nunca renombra.
+ *
+ * Es el modelo de Avíspate (`/api/scores`): el nombre viaja con la jugada, y la
+ * jugada —verificada en la cadena— es la prueba de que la wallet es de quien
+ * lo pide. Como solo escribe cuando no hay nombre, no sirve para quitarle el
+ * suyo a nadie. Un alias con forma de dirección (resto del espejo de V2) no
+ * cuenta como nombre.
+ */
+export async function claimAliasIfEmpty(
+  address: string,
+  alias: string,
+  db: SupabaseClient = getSupabaseAdmin(),
+): Promise<ClaimAliasOutcome> {
+  if (!validateAlias(alias).ok) return "invalid";
+  try {
+    const current = await aliasOfWallet(address, db);
+    if (current && !isAddressLikeName(current)) return "kept";
+    const res = await setWalletAlias(address, alias, db);
+    if (res.ok) return "saved";
+    if (res.error === "alias_taken") return "taken";
+    if (res.error === "alias_invalid") return "invalid";
+    return "error";
+  } catch {
+    return "error";
+  }
 }

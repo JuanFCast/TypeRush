@@ -174,9 +174,11 @@ const run = async () => {
 
     const before = await bodyText(page);
     check("lobby arranca en español", before.includes("reto diario"));
+    // Desde 2026-12-10 se arranca tecleando en INGLÉS aunque la app esté en
+    // español (tras el lanzamiento casi nadie escogió el español).
     check(
-      "retos de la modalidad española visibles (noticias/stablecoins)",
-      before.includes("noticias") && before.includes("stablecoins"),
+      "arranca tecleando en inglés aunque la app esté en español",
+      before.includes("datos curiosos") && !before.includes("noticias"),
     );
 
     // ⚠️ Verificado a mano antes de escribir esto: la etiqueta del botón de
@@ -185,13 +187,13 @@ const run = async () => {
     // mismo hecho es, además, la prueba más directa de que la UI no cambió:
     // si el clic hubiera disparado setLang(), este botón ahora diría
     // "English" en vez de "Inglés".
-    await page.getByRole("radio", { name: "Inglés", exact: true }).click();
+    await page.getByRole("radio", { name: "Español", exact: true }).click();
     await page.waitForTimeout(600);
 
     const after = await bodyText(page);
     check(
-      "el modo SÍ cambió: aparecen los retos de la modalidad inglesa",
-      after.includes("inglés diario") && !after.includes("noticias") && !after.includes("stablecoins"),
+      "el modo SÍ cambió: aparecen los retos de la modalidad española",
+      after.includes("noticias") && after.includes("stablecoins") && !after.includes("datos curiosos"),
       after.slice(0, 200),
     );
     check("la interfaz se quedó en español: sigue diciendo \"reto diario\"", after.includes("reto diario"));

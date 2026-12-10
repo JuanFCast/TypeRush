@@ -34,7 +34,11 @@ const run = async () => {
     // modos intermedia, el CTA de jugar ya está en la primera pantalla.
     const lobby = await body(page);
     check("lobby ES", lobby.includes("reto diario") && lobby.includes("carrera de 45 segundos"));
-    check("modalidad española", lobby.includes("español") && lobby.includes("noticias"));
+    // Arranca en inglés (2026-12-10); el español está a un toque.
+    check("arranca tecleando en inglés", lobby.includes("datos curiosos"));
+    await page.getByRole("radio", { name: "Español", exact: true }).click();
+    await page.waitForTimeout(600);
+    check("modalidad española a un toque", (await body(page)).includes("noticias"));
 
     // ⚠️ Aquí se jugaba una carrera entera. Ya no se puede: desde el 2026-08-09
     // toda partida es una transacción firmada contra GameV3 —también la
@@ -67,6 +71,8 @@ const run = async () => {
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
 
+    await page.getByRole("radio", { name: "Español", exact: true }).click();
+    await page.waitForTimeout(600);
     check("entra al lobby español", (await body(page)).includes("noticias"));
 
     // Cambia la app a inglés con la pastilla de la CABECERA: esa solo toca la
