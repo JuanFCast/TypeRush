@@ -11,7 +11,11 @@ import {
 } from "@/lib/settleV3";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// 300 s (el máximo del plan Pro sin pedir más): desde el sorteo (2026-12-10)
+// cada modo busca además el bloque de la semilla (~4 s) y cada pago espera su
+// recibo hasta 60 s. Con 60 s un Celo lento cortaba la corrida a la mitad; no
+// se perdía dinero (el reintento la termina), pero el premio se atrasaba.
+export const maxDuration = 300;
 
 /** Margen máximo que se le da a la cadena para reflejar el cambio de día. */
 const CLOSE_WAIT_MAX_MS = 15_000;
