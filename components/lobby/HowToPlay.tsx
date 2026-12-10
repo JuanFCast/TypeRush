@@ -5,6 +5,7 @@ import { DURATION } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 import RaceDemo from "../RaceDemo";
+import { isDrawRoundNow } from "@/lib/draw";
 
 const STEPS: MessageKey[] = [
   "howto.step1",
@@ -24,6 +25,10 @@ const STEPS: MessageKey[] = [
  */
 export default function HowToPlay({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  // Desde la ronda por sorteo, el último paso explica las boletas.
+  const steps: MessageKey[] = isDrawRoundNow()
+    ? [...STEPS.slice(0, -1), "howto.step6_draw"]
+    : STEPS;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +65,7 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
         </div>
 
         <ol className="mt-4 flex flex-col gap-2.5">
-          {STEPS.map((key, i) => (
+          {steps.map((key, i) => (
             <li key={key} className="flex items-start gap-3">
               <span
                 aria-hidden

@@ -95,6 +95,8 @@ export const es = {
   /* ------------------------------- Lobby --------------------------------- */
   "lobby.back": "Volver a los modos",
   "lobby.prize": "Premio para el #1",
+  "lobby.prize_draw": "Pozo del sorteo de hoy",
+  "draw.rule": "Se sortea a las 7 p. m. entre las partidas pagadas",
   "lobby.win_both": "gana los dos",
   "lobby.play_free": "Jugar gratis",
   "lobby.next_free": "Próximo gratis en {time}",
@@ -111,6 +113,8 @@ export const es = {
   "play.title": "Carrera de {seconds} segundos",
   "play.support":
     "Escribe el texto exacto antes de que se acabe el tiempo. El puntaje más alto al cierre se lleva el pozo.",
+  "play.support_draw":
+    "Escribe el texto exacto antes de que se acabe el tiempo. Cada partida pagada te da boletas para el sorteo del pozo.",
   "play.prize.preparing": "Preparando el premio de hoy…",
   "play.prize.error": "No pudimos leer el premio de hoy.",
   "play.prize.retry": "Reintentar",
@@ -141,6 +145,8 @@ export const es = {
     "Los aciertos, los errores y las correcciones se distinguen por color.",
   "howto.step5": "Tu WPM, tu precisión y tu progreso se calculan en vivo.",
   "howto.step6": "Tu mejor resultado válido entra al ranking del día.",
+  "howto.step6_draw":
+    "El pozo se sortea a las 7 p. m. entre las partidas pagadas. Cada una te da de 1 a 3 boletas: 1 por jugar y 1 más cada 500 puntos. Las gratis cuentan solo para el ranking.",
 
   /* -------------------- Toca para empezar (solo móvil) ------------------- */
   "tapstart.cta": "Toca para empezar",
@@ -159,6 +165,11 @@ export const es = {
   "result.score": "Puntaje",
   "result.best_label": "Mejor puntaje:",
   "result.no_best": "Aún no tienes récord",
+  "result.draw_free":
+    "Las partidas gratis no entran al sorteo, pero sí al ranking de hoy.",
+  "result.draw_none": "Esta partida no sumó puntos, así que no dio boletas.",
+  "result.draw_one": "Esta partida te dio 1 boleta para el sorteo de hoy.",
+  "result.draw_many": "Esta partida te dio {count} boletas para el sorteo de hoy.",
   "result.wait": "Mira tu puntaje un momento…",
   "result.back_to_challenges": "Volver al reto",
   "result.play_again": "Jugar otra vez",
@@ -214,7 +225,7 @@ export const es = {
     "Aún no tienes puntaje en {mode}. Juega una partida para aparecer aquí.",
   "ranking.you": "Tú",
   "ranking.live": "Ranking de hoy",
-  "ranking.live_sub": "Quién va ganando la ronda que cierra esta noche.",
+  "ranking.live_sub": "Los mejores puntajes de la ronda de hoy.",
   "ranking.top_n": "Top {count} · {mode}",
   "ranking.see_full": "Ver ranking completo",
   "ranking.retry": "Reintentar",
@@ -259,6 +270,8 @@ export const es = {
   "winners.rolled": "Nadie pudo cobrarlo: el pozo pasó al día siguiente.",
   "winners.tx": "Ver transacción",
   "winners.points": "{score} pts",
+  "winners.draw": "Ganó por sorteo entre {count} boletas",
+  "winners.draw_verify": "Verificar sorteo",
 
   /* -------------------------------- Perfil ------------------------------- */
   "profile.title": "Tu perfil",
@@ -273,7 +286,7 @@ export const es = {
     "Cambia el idioma de toda la interfaz. Se conserva al navegar y al recargar.",
   "profile.wallet_title": "Wallet para premios",
   "profile.wallet_desc":
-    "Es la wallet donde recibes tu premio (USDT y COPm) si quedas #1 del día. En MiniPay es tu misma wallet: la vinculas una vez y listo.",
+    "Es la wallet donde recibes tu premio (USDT y COPm) si ganas el premio del día. En MiniPay es tu misma wallet: la vinculas una vez y listo.",
   "profile.wallet_need_name":
     "Primero guarda tu nombre de jugador arriba. La wallet se vincula a tu perfil en el servidor.",
   "profile.wallet_loading": "Cargando wallet…",
@@ -614,7 +627,7 @@ export const es = {
   "profile.legal.support_telegram": "Únete a nuestro grupo de Telegram",
   "profile.about.title": "Acerca de TypeRush",
   "profile.about.body":
-    "TypeRush es un juego de mecanografía: carreras de {seconds} segundos en español o inglés. Cada día, la mejor puntuación de cada modo se lleva el pozo en USDT. Es un servicio independiente: no lo operan MiniPay, Opera ni Celo.",
+    "TypeRush es un juego de mecanografía: carreras de {seconds} segundos en español o inglés. Cada día se reparte un pozo en USDT por modo: desde el 10 de diciembre de 2026 se sortea entre las partidas pagadas. Es un servicio independiente: no lo operan MiniPay, Opera ni Celo.",
   "profile.about.made_by": "Hecho por",
   "profile.about.network": "Red",
   "profile.about.contract": "Contrato",
@@ -706,6 +719,8 @@ export const en: Record<MessageKey, string> = {
   /* -------------------------------- Lobby -------------------------------- */
   "lobby.back": "Back to modes",
   "lobby.prize": "Prize for #1",
+  "lobby.prize_draw": "Today's draw pot",
+  "draw.rule": "Drawn at 7 p.m. (Colombia) among paid races",
   "lobby.win_both": "win both",
   "lobby.play_free": "Play free",
   "lobby.next_free": "Next free try in {time}",
@@ -722,6 +737,8 @@ export const en: Record<MessageKey, string> = {
   "play.title": "{seconds}-second race",
   "play.support":
     "Type the exact text before time runs out. The highest score at closing time takes the pot.",
+  "play.support_draw":
+    "Type the exact text before time runs out. Every paid race gives you tickets for the pot draw.",
   "play.prize.preparing": "Getting today's prize ready…",
   "play.prize.error": "We couldn't read today's prize.",
   "play.prize.retry": "Try again",
@@ -751,6 +768,8 @@ export const en: Record<MessageKey, string> = {
   "howto.step4": "Hits, mistakes and corrections each have their own colour.",
   "howto.step5": "Your WPM, accuracy and progress are computed live.",
   "howto.step6": "Your best valid result goes into the daily ranking.",
+  "howto.step6_draw":
+    "The pot is drawn at 7 p.m. (Colombia) among paid races. Each one gives you 1 to 3 tickets: 1 for playing and 1 more every 500 points. Free races count for the ranking only.",
 
   /* --------------------------- Tap to start (mobile) ---------------------- */
   "tapstart.cta": "Tap to start",
@@ -769,6 +788,10 @@ export const en: Record<MessageKey, string> = {
   "result.score": "Score",
   "result.best_label": "Best score:",
   "result.no_best": "No record yet",
+  "result.draw_free": "Free races don't enter the draw, but they do count for today's ranking.",
+  "result.draw_none": "This race scored no points, so it earned no tickets.",
+  "result.draw_one": "This race earned you 1 ticket for today's draw.",
+  "result.draw_many": "This race earned you {count} tickets for today's draw.",
   "result.wait": "Take a moment to look at your score…",
   "result.back_to_challenges": "Back to the challenge",
   "result.play_again": "Play again",
@@ -826,7 +849,7 @@ export const en: Record<MessageKey, string> = {
     "You don't have a score in {mode} yet. Play a race to show up here.",
   "ranking.you": "You",
   "ranking.live": "Today's ranking",
-  "ranking.live_sub": "Who's winning the round that closes tonight.",
+  "ranking.live_sub": "The best scores of today's round.",
   "ranking.top_n": "Top {count} · {mode}",
   "ranking.see_full": "See full ranking",
   "ranking.retry": "Retry",
@@ -871,6 +894,8 @@ export const en: Record<MessageKey, string> = {
   "winners.rolled": "Nobody claimed it: the pot rolled over to the next day.",
   "winners.tx": "View transaction",
   "winners.points": "{score} pts",
+  "winners.draw": "Won by draw among {count} tickets",
+  "winners.draw_verify": "Verify the draw",
 
   /* ------------------------------- Profile ------------------------------- */
   "profile.title": "Your profile",
@@ -885,7 +910,7 @@ export const en: Record<MessageKey, string> = {
     "Changes the language of the whole interface. It sticks as you navigate and reload.",
   "profile.wallet_title": "Prize wallet",
   "profile.wallet_desc":
-    "This is the wallet where you get your prize (USDT and COPm) if you finish #1 of the day. In MiniPay it's your same wallet: link it once and you're done.",
+    "This is the wallet where you get your prize (USDT and COPm) if you win the day's prize. In MiniPay it's your same wallet: link it once and you're done.",
   "profile.wallet_need_name":
     "Save your player name above first. The wallet is linked to your profile on the server.",
   "profile.wallet_loading": "Loading wallet…",
@@ -1213,7 +1238,7 @@ export const en: Record<MessageKey, string> = {
   "profile.legal.support_telegram": "Join our Telegram group",
   "profile.about.title": "About TypeRush",
   "profile.about.body":
-    "TypeRush is a typing game: {seconds}-second races in English or Spanish. Every day, the top score in each mode takes the USDT prize pool. It is an independent service, not operated by MiniPay, Opera or Celo.",
+    "TypeRush is a typing game: {seconds}-second races in English or Spanish. Every day each mode has a USDT prize pool: since December 10, 2026 it is drawn among paid races. It is an independent service, not operated by MiniPay, Opera or Celo.",
   "profile.about.made_by": "Made by",
   "profile.about.network": "Network",
   "profile.about.contract": "Contract",

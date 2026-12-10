@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { DURATION } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
 import { usePrizePools } from "@/hooks/usePrizePools";
+import { isDrawRoundNow } from "@/lib/draw";
 import { hasPlayerAlias } from "@/lib/player";
 import {
   ChallengeId,
@@ -58,6 +59,8 @@ export default function DailyChallengeCard({
     retry: retryPools,
   } = usePrizePools(modeId);
   const challenges = getChallengesByMode(modeId);
+  // Desde la ronda 20798 el pozo se sortea entre las partidas pagadas.
+  const draw = isDrawRoundNow();
 
   // ¿Ya tiene alias? Se resuelve en un effect, no durante el render: el alias
   // vive en localStorage, que no existe en el servidor, y leerlo al pintar hace
@@ -84,7 +87,7 @@ export default function DailyChallengeCard({
           {t("play.title", { seconds: DURATION })}
         </h1>
         <p className="text-sm font-semibold leading-relaxed text-muted">
-          {t("play.support")}
+          {t(draw ? "play.support_draw" : "play.support")}
         </p>
 
         {/* Premio real de la ronda. Altura reservada: el monto llega async y no
@@ -114,7 +117,7 @@ export default function DailyChallengeCard({
           ) : poolsState === "loading" || present.length === 0 ? (
             <>
               <span className="text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white/80">
-                {t("lobby.prize")}
+                {t(draw ? "lobby.prize_draw" : "lobby.prize")}
               </span>
               <span
                 aria-hidden
@@ -125,7 +128,7 @@ export default function DailyChallengeCard({
           ) : (
             <>
               <span className="text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white/80">
-                {t("lobby.prize")}
+                {t(draw ? "lobby.prize_draw" : "lobby.prize")}
               </span>
               <span className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
                 {present.map((c, i) => (
@@ -147,6 +150,11 @@ export default function DailyChallengeCard({
                   ? t("play.closes_in", { time: closesIn })
                   : t("home.prize.close")}
               </span>
+              {draw && (
+                <span className="text-xs font-semibold text-white/80">
+                  {t("draw.rule")}
+                </span>
+              )}
             </>
           )}
         </div>

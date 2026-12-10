@@ -29,6 +29,7 @@ interface Round {
   prizeCopm: string | null;
   txHash: string | null;
   payout: PayoutState;
+  drawTickets?: number | null;
 }
 
 const PAYOUT_KEY: Record<PayoutState, MessageKey> = {
@@ -351,6 +352,22 @@ function RoundCard({
       <p className="mt-2 font-mono text-base font-bold leading-none text-brand-deep">
         {prize.length > 0 ? prize.join(" + ") : "—"}
       </p>
+
+      {/* Rondas por sorteo: cuántas boletas había y cómo comprobarlo. */}
+      {round.drawTickets != null && round.day !== null && (
+        <p className="mt-1.5 text-[0.65rem] text-muted">
+          {t("winners.draw", { count: round.drawTickets.toLocaleString(locale) })}
+          {" · "}
+          <a
+            href={`/api/draw?day=${round.day}&mode=${round.mode}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-brand-deep underline underline-offset-2"
+          >
+            {t("winners.draw_verify")}
+          </a>
+        </p>
+      )}
 
       {round.txHash && (
         <a

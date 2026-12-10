@@ -18,7 +18,8 @@ There are two ways to play a challenge:
 - **Gratis:** one free ranked attempt per mode per day.
 - **Pagado:** once the free attempt is used, pay the entry — **0.10 USDC** *or* **500 COPm** (the player
   chooses the currency) — which splits 50/50 (half to the dev wallet, half into a growing **prize pool**).
-- The **#1 by score** at the daily close (8 p.m. Colombia) wins the **whole pool of each currency**.
+- ~~The **#1 by score** wins~~ — since round **20798** (opens 2026-12-10, 7 p.m. Colombia) the pool is
+  **drawn among paid races** (see "Daily draw" below). Earlier rounds kept the top-score rule.
 
 This is **live and working end-to-end inside MiniPay on Celo Sepolia**: real payments, growing pools,
 daily payout to the winner, all on-chain. The leap to **mainnet** is the main pending work (see below).
@@ -596,6 +597,55 @@ celopedia-skill 2.13.0 made three MiniPay listing rules explicit, and TypeRush b
 - **Wallet errors classified by code / error name, never by message text** (`lib/walletErrors.ts`,
   tested): 4001 / `UserRejectedRequestError` → cancelled, `InsufficientFundsError` → no fee money,
   ERC-6093 revert names → insufficient, else generic.
+
+### ⚠️ Daily draw replaces top-score (2026-12-10) — read this first
+
+After the MiniPay launch (2026-12-09: ~720 players, 765 free vs 39 paid races, both prizes to 150+ WPM
+zero-error races), the pot moved to a **ticket draw**, copied from Freaking Grammar / nerdos.fun
+(`csacanam/freaking-grammar`, `src/lib/draw.ts`). **The contract did not change**: `settle()` already
+pays any wallet with `played[day][mode]`; only the robot's choice of winner changed.
+
+- **Rule (`lib/draw.ts`, `tests/draw.test.mjs`)**: only PAID plays with a result and score > 0 take
+  part. Tickets = `1 + floor(score / 500)`, **max 3 per play** — that cap is what keeps score from
+  deciding the pot; don't raise it casually. Unlimited plays. Free plays count for the ranking only
+  (the ranking is now glory). No tickets → `rollover`, pot untouched.
+- **Start:** `DRAW_START_DAY = 20798`. Earlier days still settle by top score (`rankCandidates`) — a
+  round is never re-ruled mid-way. UI copy uses `isDrawRoundNow()` (device clock, **copy only**).
+- **Freeze + seed:** results for a draw round are accepted until close + 12 min
+  (`DRAW_FREEZE_SECONDS`; `/api/results` answers 409 `round-closed` after that, and the robot also
+  filters `created_at <= freeze`). Seed = `keccak256(blockHash ‖ modeKey(mode))` of the **first Celo
+  block with timestamp ≥ freeze** — it must not exist before the list is frozen, or someone holding an
+  unsent paid play could pick how many tickets to declare. Winner = slot `seed mod total` over entries
+  sorted by `tx_hash`. Deterministic, so retries pick the same winner. If the drawn wallet isn't
+  `played` on-chain the round stays `pending` for a human — it is **never** re-drawn.
+- **Timing:** the robot `skip`s a draw round before the freeze, so payout is ~7:13 p.m.
+  `supabase/v3_draw.sql` moves the pg_cron triggers to 00:13 / 00:17 UTC (Vercel 00:10 skips, 00:25
+  and 00:45 are backups).
+- **Audit:** `v3_settlements.draw_seed/_block/_tickets/_winning_ticket/_entries` (jsonb, frozen at
+  settle). `GET /api/draw?day=&mode=` re-checks the seed against the chain and the winner against
+  the list; entries are identified by tx hash, never by wallet. Historial shows "won by draw among N
+  tickets · Verify". If the columns are missing, `persist` retries without them (payout never waits)
+  and `/api/history` falls back too.
+- ⚠️ **To deploy:** run `supabase/v3_draw.sql` **before round 20798 closes** (2026-12-11, 7 p.m.).
+- Validated against mainnet on day 20796 (dry): first block ≥ 00:12:00 found exactly, ~4 s.
+
+### Typing rhythm check (added 2026-12-09) — after the MiniPay launch
+
+Launch day (2026-12-09, ~720 players) was won by races of 156 and 193 WPM at 100 % accuracy and 0
+errors, on phones. `/api/results` only received the final text plus the phone's own `elapsedMs`, so
+"typed it" and "dropped it in at once" looked identical — `onPaste` doesn't fire for the keyboard's
+clipboard bar (Gboard/Samsung).
+
+- The client now records a **trace** (`[ms since start, length]` on every length change, deletions
+  included) in `useTypeRush` and sends it with the result. `begin()` sets `startedAtRef` immediately.
+- `lib/raceTrace.ts` `checkTrace` (pure, `tests/race-trace.test.mjs`) rejects with 422 `implausible`:
+  no trace when something was typed, a single jump > `MAX_JUMP` (40 — Android commits whole words, the
+  longest passage word is 14), time going backwards or past the end, trace not ending at the sent
+  text, or a race longer than the server saw pass since it issued the passage (`started_at`).
+  Rejections are logged as `[results] rejected <reason> <tx> <wallet>` in Vercel.
+- ⚠️ A client still running the old JS sends no trace and its result is rejected — only matters
+  for a race in flight during the deploy. A script that forges the whole trace still passes:
+  this raises the bar for the casual cheater, it is not proof against a bot.
 
 ### Interface language (added 2026-08-03) — and the crash it fixed
 

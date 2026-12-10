@@ -10,6 +10,7 @@ import {
 } from "@/lib/game";
 import { isDevPlayId } from "@/lib/devPractice";
 import { submitResultV3 } from "@/lib/playV3";
+import { maxTracePoints, type TracePoint } from "@/lib/raceTrace";
 import { playError, playFinish, playKey, playRecord } from "@/lib/sound";
 import { saveMatchHistoryItem } from "@/lib/history";
 import { translate } from "@/lib/i18n";
@@ -52,6 +53,10 @@ export function useTypeRush() {
   const challengeRef = useRef(challenge);
   const bestByChallengeRef = useRef(bestByChallenge);
   const runIdRef = useRef(runId);
+  // Ritmo de escritura de la carrera en curso: el servidor lo exige para
+  // distinguir "lo escribió" de "lo pegó de golpe" (ver `lib/raceTrace.ts`).
+  // Vive solo en un ref: no se pinta, así que no debe provocar renders.
+  const traceRef = useRef<TracePoint[]>([]);
   useEffect(() => {
     statusRef.current = status;
     typedRef.current = typed;
@@ -120,6 +125,7 @@ export function useTypeRush() {
         typed: typedRef.current,
         elapsedMs: elapsed,
         mistakes: mistakeIndicesRef.current.size,
+        trace: traceRef.current,
       });
     }
 
@@ -168,6 +174,7 @@ export function useTypeRush() {
     setMistakeIndices(new Set());
     setStartedAt(0);
     setNowMs(0);
+    traceRef.current = [];
   }, []);
 
   // Prepara una partida y entra en "countdown": el pasaje y el campo de escritura
@@ -215,6 +222,10 @@ export function useTypeRush() {
   // Arranca el reloj al terminar el 3·2·1 (el tiro gratis/pago ya se validó).
   const begin = useCallback(() => {
     const now = Date.now();
+    // El ref se fija YA, no en el effect del próximo render: la traza mide
+    // desde aquí y la primera tecla puede llegar antes de ese render.
+    startedAtRef.current = now;
+    traceRef.current = [];
     setStartedAt(now);
     setNowMs(now);
     setStatus("racing");
@@ -241,6 +252,16 @@ export function useTypeRush() {
         const last = clipped.length - 1;
         if (clipped[last] === passageRef.current[last]) playKey();
         else playError();
+      }
+      // Traza: un punto por cada cambio de longitud (borrar también cuenta).
+      if (
+        clipped.length !== typedRef.current.length &&
+        traceRef.current.length < maxTracePoints(passageRef.current.length)
+      ) {
+        traceRef.current.push([
+          Math.max(0, Math.round(Date.now() - startedAtRef.current)),
+          clipped.length,
+        ]);
       }
       // Sincroniza los refs ya mismo: si esta tecla completa el pasaje,
       // finish() debe ver este input, no el del render anterior.

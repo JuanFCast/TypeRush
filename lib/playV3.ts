@@ -384,6 +384,8 @@ export async function submitResultV3(input: {
   typed: string;
   elapsedMs: number;
   mistakes: number;
+  /** Ritmo de escritura; sin él el servidor no cuenta la carrera. */
+  trace: [number, number][];
 }): Promise<boolean> {
   try {
     const res = await fetch("/api/results", {

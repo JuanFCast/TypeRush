@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { DURATION } from "@/lib/game";
 import { ANONYMOUS_PLAYER_NAME } from "@/lib/displayName";
+import { checkTrace } from "@/lib/raceTrace";
+import { drawFreezeSeconds, isDrawDay } from "@/lib/draw";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,11 @@ export const dynamic = "force-dynamic";
  *   3. **Topes de plausibilidad.** Mismos que el anti-cheat de V2: tope de WPM,
  *      no se puede teclear más largo que el pasaje, el tiempo no puede superar
  *      la duración de la carrera, y la jugada caduca.
+ *   4. **Ritmo humano** (2026-12-09). La app manda cómo creció el texto
+ *      (`trace`). Se rechaza si el texto llegó de golpe (pegado desde el
+ *      portapapeles del teclado), si falta la traza, o si la carrera dice haber
+ *      durado más de lo que el SERVIDOR vio pasar desde que entregó el pasaje.
+ *      La regla vive en `lib/raceTrace.ts`, con sus pruebas.
  */
 
 const MAX_WPM = 220; // tope humano razonable; acota un `elapsed` mentido
@@ -157,6 +164,7 @@ export async function POST(req: Request) {
     elapsedMs?: number;
     mistakes?: number;
     challengeId?: string;
+    trace?: unknown;
   };
 
   const txHash = body.txHash?.toLowerCase();
@@ -206,6 +214,13 @@ export async function POST(req: Request) {
   if (ageMs > MAX_PLAY_AGE_MS) {
     return NextResponse.json({ error: "play-expired" }, { status: 409 });
   }
+  // En rondas por sorteo la lista de boletas se congela 12 min después del
+  // cierre y ENTONCES nace la semilla. Aceptar un resultado después dejaría a
+  // alguien que ya conoce la semilla elegir cuántas boletas declarar.
+  const day = Number(play.onchain_day);
+  if (isDrawDay(day) && Date.now() > drawFreezeSeconds(day) * 1000) {
+    return NextResponse.json({ error: "round-closed" }, { status: 409 });
+  }
 
   // Nunca más largo que el pasaje: teclear de más no puede inflar el progreso.
   const typed = body.typed.slice(0, passage.length);
@@ -218,6 +233,22 @@ export async function POST(req: Request) {
     0,
     Math.min(Number(body.mistakes) || 0, passage.length),
   );
+
+  const rhythm = checkTrace({
+    trace: body.trace,
+    typedLength: typed.length,
+    elapsedMs,
+    passageLength: passage.length,
+    serverAgeMs: ageMs,
+  });
+  if (!rhythm.ok) {
+    // Queda en los logs de Vercel para poder contar cuántas se frenan.
+    console.warn("[results] rejected", rhythm.reason, txHash, play.wallet);
+    return NextResponse.json(
+      { error: "implausible", reason: rhythm.reason },
+      { status: 422 },
+    );
+  }
 
   const stats = computeStats(typed, passage, elapsedMs, mistakes);
   if (stats.wpm > MAX_WPM) {

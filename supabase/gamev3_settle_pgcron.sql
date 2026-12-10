@@ -1,4 +1,8 @@
 -- TypeRush GameV3 · disparo puntual de la liquidación desde Supabase (pg_cron)
+--
+-- ⚠️ 2026-12-10: con el SORTEO los disparos pasaron a 00:13 / 00:17 UTC (la
+-- lista de boletas se congela a las 00:12). Las horas 00:00/00:04 de abajo
+-- describen la versión anterior; ver `v3_draw.sql`.
 -- ----------------------------------------------------------------------------
 -- Capa que faltaba frente a Avíspate: hoy `/api/cron/settle-v3` solo lo dispara
 -- el cron de Vercel (00:10/00:25/00:45 UTC) y, de respaldo, GitHub Actions a las
@@ -150,14 +154,14 @@ begin
   if exists (select 1 from cron.job where jobname = primary_job) then
     perform cron.unschedule(primary_job);
   end if;
-  perform cron.schedule(primary_job, '0 0 * * *', post_cmd);  -- 00:00 UTC, justo al cierre
+  perform cron.schedule(primary_job, '13 0 * * *', post_cmd); -- 00:13 UTC: tras congelar el sorteo (v3_draw.sql)
 
   if exists (select 1 from cron.job where jobname = retry_job) then
     perform cron.unschedule(retry_job);
   end if;
-  perform cron.schedule(retry_job, '4 0 * * *', post_cmd);    -- 00:04 UTC
+  perform cron.schedule(retry_job, '17 0 * * *', post_cmd);   -- 00:17 UTC
 
-  raise notice 'Programados: % (00:00 UTC) y % (00:04 UTC). Secreto leído de Vault en cada ejecución, nunca guardado en cron.job.command.', primary_job, retry_job;
+  raise notice 'Programados: % (00:13 UTC) y % (00:17 UTC). Secreto leído de Vault en cada ejecución, nunca guardado en cron.job.command.', primary_job, retry_job;
 end
 $$;
 

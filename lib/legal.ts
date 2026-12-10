@@ -53,7 +53,7 @@ export function hasTelegramSupport(): boolean {
 export const OPERATOR_NAME = "Casgo Studio";
 
 /** Última revisión de los dos documentos. Se muestra al pie de cada uno. */
-export const LEGAL_UPDATED = "2026-10-31";
+export const LEGAL_UPDATED = "2026-12-10";
 
 export interface LegalSection {
   heading: string;
@@ -111,9 +111,12 @@ export const TERMS: Record<Lang, LegalDoc> = {
       {
         heading: "5. El premio",
         body: [
-          "Al cerrar la ronda, quien tenga el puntaje más alto de cada modalidad gana el pozo completo de esa modalidad.",
+          "Desde la ronda que abre el 10 de diciembre de 2026 a las 7:00 p. m. (Colombia), el pozo completo de cada modalidad se sortea entre las partidas pagadas de esa ronda. Las carreras sin costo de entrada no participan del sorteo; cuentan solo para el ranking.",
+          "Cada partida pagada que termine con más de 0 puntos da boletas: 1 por jugar y 1 más por cada 500 puntos, con un máximo de 3 por partida. No hay límite de partidas: cada una suma sus boletas. Los resultados de una ronda se aceptan hasta 12 minutos después del cierre.",
+          "El número ganador sale del primer bloque de la red Celo producido 12 minutos después del cierre, cuando la lista de boletas ya está congelada: nadie, tampoco nosotros, lo conoce antes. Cualquiera puede rehacer el sorteo con la lista y el bloque publicados en typerush.fun/api/draw.",
+          "Las rondas anteriores a esa fecha se decidieron por el puntaje más alto de cada modalidad.",
           "El pago lo hace el propio contrato enviando el premio a la billetera ganadora. No hay que reclamarlo ni hacer ningún trámite. El contrato solo puede pagar a una billetera que efectivamente jugó esa ronda.",
-          "Si en una ronda no jugó nadie, el pozo no se reparte: pasa intacto a la ronda siguiente.",
+          "Si en una ronda nadie tiene boletas (o no jugó nadie), el pozo no se reparte: pasa intacto a la ronda siguiente.",
           "Los premios se pagan en USDT sobre la red Celo. No pagamos en efectivo ni por transferencia bancaria, y no convertimos el premio a ninguna otra moneda.",
         ],
       },
@@ -210,9 +213,12 @@ export const TERMS: Record<Lang, LegalDoc> = {
       {
         heading: "5. The prize",
         body: [
-          "When the round closes, whoever has the highest score in each mode wins that mode's entire pool.",
+          "Starting with the round that opens on December 10, 2026 at 7:00 p.m. (Colombia), each mode's entire pool is drawn among that round's paid races. Races with no entry fee do not take part in the draw; they count for the ranking only.",
+          "Every paid race that ends with more than 0 points earns tickets: 1 for playing and 1 more for every 500 points, up to 3 per race. There is no limit on races: each one adds its tickets. A round's results are accepted until 12 minutes after it closes.",
+          "The winning number comes from the first Celo block produced 12 minutes after the close, once the ticket list is frozen: nobody, including us, knows it in advance. Anyone can redo the draw with the list and block published at typerush.fun/api/draw.",
+          "Rounds before that date were decided by the highest score in each mode.",
           "The contract itself sends the prize to the winning wallet. There is nothing to claim and no paperwork. The contract can only pay a wallet that actually played that round.",
-          "If nobody played a round, the pool is not paid out: it rolls forward untouched into the next round.",
+          "If nobody holds a ticket in a round (or nobody played), the pool is not paid out: it rolls forward untouched into the next round.",
           "Prizes are paid in USDT on the Celo network. We do not pay in cash or by bank transfer, and we do not convert the prize into any other currency.",
         ],
       },

@@ -47,6 +47,8 @@ interface HistoryRound {
   prizeCopm: string | null;
   txHash: string | null;
   payout: PayoutState;
+  /** Rondas por sorteo: cuántas boletas había. `null` = se decidió por puntaje. */
+  drawTickets: number | null;
 }
 
 /** Fila intermedia: guarda la wallet cruda para resolver el alias después. */
@@ -115,18 +117,25 @@ export async function GET(req: Request) {
 
   // --- V3 -------------------------------------------------------------------
   try {
-    let q = db
-      .from("v3_settlements")
-      .select(
-        "onchain_day, mode_id, status, winner_wallet, winner_alias, winner_score, winner_wpm, winner_accuracy, prize_net_usdt::text, prize_net_copm::text, tx_hash",
-      )
-      .order("onchain_day", { ascending: false })
-      .limit(MAX_LIMIT * 2);
-    if (mode) q = q.eq("mode_id", mode);
-    if (wallet) q = q.ilike("winner_wallet", wallet);
-    const { data } = await q;
+    const v3Query = (withDraw: boolean) => {
+      let q = db
+        .from("v3_settlements")
+        .select(
+          "onchain_day, mode_id, status, winner_wallet, winner_alias, winner_score, winner_wpm, winner_accuracy, prize_net_usdt::text, prize_net_copm::text, tx_hash" +
+            (withDraw ? ", draw_tickets" : ""),
+        )
+        .order("onchain_day", { ascending: false })
+        .limit(MAX_LIMIT * 2);
+      if (mode) q = q.eq("mode_id", mode);
+      if (wallet) q = q.ilike("winner_wallet", wallet);
+      return q;
+    };
+    let { data, error } = await v3Query(true);
+    // Sin `supabase/v3_draw.sql` la columna no existe: el historial sigue
+    // funcionando, solo sin el número de boletas.
+    if (error?.code === "42703") ({ data, error } = await v3Query(false));
     for (const r of data ?? []) {
-      const row = r as Record<string, unknown>;
+      const row = r as unknown as Record<string, unknown>;
       const raw = (row.winner_wallet as string) ?? null;
       drafts.push({
         key: `v3-${row.onchain_day}-${row.mode_id}`,
@@ -146,6 +155,10 @@ export async function GET(req: Request) {
         prizeCopm: (row.prize_net_copm as string) ?? null,
         txHash: (row.tx_hash as string) ?? null,
         payout: v3State(String(row.status)),
+        drawTickets:
+          row.draw_tickets === null || row.draw_tickets === undefined
+            ? null
+            : Number(row.draw_tickets),
       });
     }
   } catch {
@@ -187,6 +200,7 @@ export async function GET(req: Request) {
         txHash:
           ((row.claim_tx ?? row.rolled_tx ?? row.tx_hash) as string) ?? null,
         payout: v2State(String(row.status)),
+        drawTickets: null,
       });
     }
   } catch {

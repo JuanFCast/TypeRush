@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { formatScore, Stats } from "@/lib/game";
+import { ticketsForScore } from "@/lib/draw";
 import { PAY_CURRENCIES, entryLabel } from "@/lib/gameV2";
 import { useI18n } from "@/lib/i18n/client";
 import type { ModeId } from "@/lib/passages";
@@ -47,6 +48,12 @@ type Props = {
   entry?: "free" | "paid" | "checking";
   /** Modalidad recién jugada: el enlace al ranking abre el suyo, no otro. */
   modeId?: ModeId;
+  /**
+   * Ronda por sorteo: ¿esta carrera fue gratis o pagada? `null` fuera del
+   * sorteo (o en práctica). Las boletas se calculan con la MISMA regla que el
+   * robot; el servidor recalcula el puntaje, así que es una estimación fiel.
+   */
+  drawPlay?: "free" | "paid" | null;
 };
 
 export default function ResultScreen({
@@ -56,6 +63,7 @@ export default function ResultScreen({
   onBackToLobby,
   entry = "checking",
   modeId,
+  drawPlay = null,
 }: Props) {
   const { t, locale } = useI18n();
   // Botones bloqueados unos segundos: evita que el último tecleo rápido caiga
@@ -123,6 +131,22 @@ export default function ResultScreen({
           <span>{t("result.no_best")}</span>
         )}
       </div>
+
+      {/* Sorteo: cuántas boletas dio ESTA carrera (las gratis no participan). */}
+      {drawPlay && (
+        <p
+          className="mt-3 max-w-xs rounded-xl border border-brand bg-brand-soft px-3 py-2 text-center text-sm font-semibold text-brand-deep"
+          aria-live="polite"
+        >
+          {drawPlay === "free"
+            ? t("result.draw_free")
+            : ticketsForScore(result.score) === 0
+              ? t("result.draw_none")
+              : ticketsForScore(result.score) === 1
+                ? t("result.draw_one")
+                : t("result.draw_many", { count: ticketsForScore(result.score) })}
+        </p>
+      )}
 
       <div className="mt-8 w-full max-w-xs">
         {!armed && (

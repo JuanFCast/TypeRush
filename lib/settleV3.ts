@@ -9,12 +9,25 @@ import {
   modeKey,
   type GameToken,
 } from "./contractsV3";
+import {
+  buildEntries,
+  drawFreezeSeconds,
+  drawSeed,
+  findFirstBlockAtOrAfter,
+  isDrawDay,
+  pickWinner,
+  type DrawRow,
+  type TicketEntry,
+} from "./draw";
 
 /**
  * Robot de liquidación de TypeRushGameV3. SOLO SERVIDOR.
  *
- * Cierra cada ronda (día on-chain + modalidad) pagando al #1 con `settle()`, o
- * la pasa al día siguiente con `rollover()` cuando no hubo con quién.
+ * Cierra cada ronda (día on-chain + modalidad) pagando al ganador con
+ * `settle()`, o la pasa al día siguiente con `rollover()` cuando no hubo con
+ * quién. Desde `DRAW_START_DAY` el ganador sale de un SORTEO entre las
+ * partidas pagadas (`lib/draw.ts`); antes, era el #1 por puntaje. El contrato
+ * no cambió: `settle()` acepta a cualquiera que haya jugado esa ronda.
  *
  * Las tres reglas que gobiernan todo lo demás:
  *
@@ -67,6 +80,16 @@ export interface RoundPlan {
   amounts: Record<string, { gross: bigint; fee: bigint; net: bigint }>;
   action: "settle" | "rollover" | "skip";
   reason?: string;
+  /** Solo en rondas por sorteo: todo lo necesario para verificarlo después. */
+  draw?: DrawInfo;
+}
+
+export interface DrawInfo {
+  seed: string;
+  block: number;
+  totalTickets: number;
+  winningTicket: number;
+  entries: TicketEntry[];
 }
 
 export interface RoundOutcome extends RoundPlan {
@@ -238,6 +261,8 @@ export async function planRound(
     return { ...base, action: "rollover", reason: "sin jugadores" };
   }
 
+  if (isDrawDay(day)) return planDrawRound(client, db, base);
+
   const { data, error } = await db
     .from("v3_results")
     .select("wallet, player_id, score, wpm, accuracy")
@@ -283,6 +308,185 @@ export async function planRound(
     winnerScore: winner.score,
     winnerWpm: winner.wpm,
     winnerAccuracy: winner.accuracy,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Rondas por sorteo
+// ---------------------------------------------------------------------------
+
+const PAGE = 1000;
+
+/** Todas las filas de una consulta, de 1000 en 1000 (el corte de PostgREST). */
+async function allRows<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await fetchPage(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []));
+    if (!data || data.length < PAGE) return out;
+  }
+}
+
+/**
+ * Partidas PAGADAS de la ronda que terminaron con resultado antes de congelar
+ * la lista. Las gratis no participan del sorteo; siguen en el ranking.
+ */
+export async function loadDrawRows(
+  db: SupabaseClient,
+  day: number,
+  mode: ModeId,
+): Promise<(DrawRow & { wpm: number; accuracy: number; playerId: string | null })[]> {
+  const paid = await allRows<{ tx_hash: string }>((from, to) =>
+    db
+      .from("v3_plays")
+      .select("tx_hash")
+      .eq("onchain_day", day)
+      .eq("mode_id", mode)
+      .eq("was_free", false)
+      .order("tx_hash")
+      .range(from, to),
+  );
+  const paidSet = new Set(paid.map((p) => p.tx_hash.toLowerCase()));
+  if (paidSet.size === 0) return [];
+
+  const freezeIso = new Date(drawFreezeSeconds(day) * 1000).toISOString();
+  const results = await allRows<{
+    tx_hash: string;
+    wallet: string;
+    score: number;
+    wpm: number;
+    accuracy: number;
+    player_id: string | null;
+  }>((from, to) =>
+    db
+      .from("v3_results")
+      .select("tx_hash, wallet, score, wpm, accuracy, player_id")
+      .eq("onchain_day", day)
+      .eq("mode_id", mode)
+      // Cinturón y tirantes: `/api/results` ya rechaza lo que llega tarde.
+      .lte("created_at", freezeIso)
+      .order("tx_hash")
+      .range(from, to),
+  );
+
+  return results
+    .filter((r) => paidSet.has(r.tx_hash.toLowerCase()))
+    .map((r) => ({
+      txHash: r.tx_hash,
+      wallet: r.wallet,
+      score: r.score,
+      wpm: r.wpm,
+      accuracy: r.accuracy,
+      playerId: r.player_id,
+    }));
+}
+
+/**
+ * Plan de una ronda por sorteo. Determinista: la lista de boletas está
+ * congelada y la semilla sale de un bloque fijo, así que cada reintento del
+ * robot elige al MISMO ganador.
+ */
+async function planDrawRound(
+  client: CeloClient,
+  db: SupabaseClient,
+  base: RoundPlan,
+): Promise<RoundPlan> {
+  const { day, mode } = base;
+  const freeze = drawFreezeSeconds(day);
+
+  // Antes de congelar todavía pueden llegar resultados de partidas pagadas.
+  if (Date.now() / 1000 < freeze) {
+    return {
+      ...base,
+      action: "skip",
+      reason: `sorteo: la lista se congela a las ${new Date(freeze * 1000).toISOString()}`,
+    };
+  }
+
+  let rows;
+  try {
+    rows = await loadDrawRows(db, day, mode);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    return { ...base, action: "skip", reason: `consulta falló: ${message}` };
+  }
+
+  const entries = buildEntries(rows);
+  if (entries.length === 0) {
+    // Nadie pagó, o nadie que pagó terminó con puntaje: el pozo rueda intacto.
+    return { ...base, action: "rollover", reason: "sorteo sin boletas" };
+  }
+
+  const block = await findFirstBlockAtOrAfter(client, freeze);
+  if (!block) {
+    return { ...base, action: "skip", reason: "sorteo: el bloque de la semilla aún no existe" };
+  }
+
+  const seed = drawSeed(block.hash, modeKey(mode));
+  const picked = pickWinner(entries, seed);
+  if (!picked) {
+    return { ...base, action: "rollover", reason: "sorteo sin boletas" };
+  }
+
+  const draw: DrawInfo = {
+    seed,
+    block: Number(block.number),
+    totalTickets: picked.total,
+    winningTicket: picked.index,
+    entries,
+  };
+
+  // La partida la verificó `/api/plays` en la cadena, así que esto debería
+  // cumplirse siempre. Si no, NO se elige a otro (eso sería decidir el sorteo
+  // a mano): la ronda queda pendiente para revisión.
+  const valid = await firstValidWinner(client, day, mode, [
+    {
+      wallet: picked.entry.wallet,
+      player_id: null,
+      score: picked.entry.score,
+      wpm: 0,
+      accuracy: 0,
+    },
+  ]);
+  if (!valid) {
+    console.error(
+      `[settleV3] sorteo día=${day} modo=${mode}: la wallet ganadora no figura on-chain`,
+    );
+    return {
+      ...base,
+      action: "skip",
+      reason: "sorteo: la wallet ganadora no figura como participante on-chain",
+      draw,
+    };
+  }
+
+  const row = rows.find((r) => r.txHash.toLowerCase() === picked.entry.txHash);
+  let alias: string | null = null;
+  if (row?.playerId) {
+    const { data: profile } = await db
+      .from("player_profiles")
+      .select("player_name")
+      .eq("player_id", row.playerId)
+      .maybeSingle();
+    alias = profile?.player_name ?? null;
+  }
+
+  return {
+    ...base,
+    action: "settle",
+    winner: picked.entry.wallet,
+    winnerAlias: alias,
+    winnerPlayerId: row?.playerId ?? null,
+    winnerScore: picked.entry.score,
+    winnerWpm: row?.wpm ?? null,
+    winnerAccuracy: row?.accuracy ?? null,
+    draw,
   };
 }
 
@@ -475,10 +679,30 @@ async function persist(db: SupabaseClient, o: RoundOutcome): Promise<void> {
   };
   if (o.txHash) row.tx_hash = o.txHash;
   if (o.status === "paid") row.paid_at = new Date().toISOString();
+  if (o.draw) {
+    row.draw_seed = o.draw.seed;
+    row.draw_block = o.draw.block;
+    row.draw_tickets = o.draw.totalTickets;
+    row.draw_winning_ticket = o.draw.winningTicket;
+    row.draw_entries = o.draw.entries;
+  }
 
-  const { error } = await db.from("v3_settlements").upsert(row, {
+  let { error } = await db.from("v3_settlements").upsert(row, {
     onConflict: "onchain_day,mode_id",
   });
+  if (error?.code === "42703" && o.draw) {
+    // Falta `supabase/v3_draw.sql`. El pago no puede esperar a una columna:
+    // se guarda sin el sorteo y se avisa. La semilla se puede recalcular del
+    // bloque, pero la lista de boletas habría que reconstruirla a mano.
+    console.error(
+      `[settleV3] faltan las columnas draw_* (ejecuta supabase/v3_draw.sql); ` +
+        `día=${o.day} modo=${o.mode} se guarda sin el detalle del sorteo`,
+    );
+    for (const k of Object.keys(row)) if (k.startsWith("draw_")) delete row[k];
+    ({ error } = await db.from("v3_settlements").upsert(row, {
+      onConflict: "onchain_day,mode_id",
+    }));
+  }
   if (error) {
     console.error(
       `[settleV3] no se pudo guardar v3_settlements ` +

@@ -11,6 +11,7 @@ import CountdownScreen from "@/components/CountdownScreen";
 import TapToStartScreen from "@/components/TapToStartScreen";
 import { unlockAudio } from "@/lib/sound";
 import { isTouchDevice } from "@/lib/device";
+import { isDrawRoundNow } from "@/lib/draw";
 import ClaimBanner from "@/components/ClaimBanner";
 import { useI18n } from "@/lib/i18n/client";
 import {
@@ -83,6 +84,8 @@ export default function Page() {
   // Aviso en pantalla. Se guarda la CLAVE del mensaje, no el texto: así sigue el
   // idioma activo aunque se cambie con el aviso delante.
   const [attemptError, setAttemptError] = useState<string | null>(null);
+  // ¿La última carrera fue gratis? Decide qué dice el resultado sobre el sorteo.
+  const [lastPlayWasFree, setLastPlayWasFree] = useState<boolean | null>(null);
 
   // Jugada de V3 verificada y lista: txHash + pasaje canónico.
   //
@@ -91,7 +94,11 @@ export default function Page() {
   // nada y aun así escribía en el ranking. Estaba oculto tras `isV3Enabled()`,
   // es decir: apagar una variable de entorno reabría el agujero. Ya no existe,
   // así que la seguridad no depende de que una bandera esté bien puesta.
-  const v3PlayRef = useRef<{ txHash: string; challengeId: ChallengeId } | null>(
+  const v3PlayRef = useRef<{
+    txHash: string;
+    challengeId: ChallengeId;
+    wasFree: boolean;
+  } | null>(
     null,
   );
 
@@ -133,8 +140,14 @@ export default function Page() {
     txHash: string;
     passage: string;
     challengeId: ChallengeId;
+    wasFree: boolean;
   }) => {
-    v3PlayRef.current = { txHash: r.txHash, challengeId: r.challengeId };
+    v3PlayRef.current = {
+      txHash: r.txHash,
+      challengeId: r.challengeId,
+      wasFree: r.wasFree,
+    };
+    setLastPlayWasFree(r.wasFree);
     setAttemptError(null);
     // El pago acaba de resolverse tras un `await` (firma + confirmación
     // on-chain): el gesto que lo disparó ya no sirve para abrir el teclado
@@ -232,6 +245,13 @@ export default function Page() {
             isNewBest={isNewBest}
             onBackToLobby={onBackToLobby}
             modeId={getChallenge(challenge)?.modeId ?? mode}
+            drawPlay={
+              lastPlayWasFree === null || !isDrawRoundNow()
+                ? null
+                : lastPlayWasFree
+                  ? "free"
+                  : "paid"
+            }
           />
         </div>
       )}
