@@ -3,6 +3,7 @@
 // (`lib/playV3.ts` / `lib/contractsV3.ts`). No hay `payEntry` en la UI.
 
 import { Contract, Interface, JsonRpcProvider, formatUnits, id } from "ethers";
+import { withAttributionData } from "./attribution";
 import { getCurrentGamePeriod } from "./gamePeriod";
 import { supabase } from "./supabase";
 
@@ -205,7 +206,7 @@ export async function claimPrize(
     ]);
     const claimTx = (await eth.request({
       method: "eth_sendTransaction",
-      params: [{ from, to: CONTRACT, data: claimData }],
+      params: [{ from, to: CONTRACT, data: withAttributionData(claimData) }],
     })) as string;
 
     phase("confirming");

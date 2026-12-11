@@ -669,6 +669,23 @@ does the same. **This supersedes "The alias is optional now" below.**
   registration — the play is already charged. Response field `alias`: saved/kept/taken/invalid/error.
 - Renaming afterwards is still Perfil's `AliasEditor` (wallet session earned by playing).
 
+### Celo attribution tag (added 2026-12-11) — ERC-8021
+
+Celo asked every MiniPay app to tag its transactions so on-chain activity is credited to the app
+(`@celo/attribution-tags`, guide: `celo-org/attribution-tags` BUILDERS.md). ~31 bytes appended to
+the calldata; contracts ignore them, so nothing about what a transaction does changes.
+
+- `lib/attribution.ts` builds the suffix once; `lib/playV3.ts` passes it as wagmi's `dataSuffix` on
+  **`approve` and `play`**, and `lib/gameV2.ts` appends it to the residual V2 `claim`. Robot
+  transactions (`settle`, welcome gas) are **not** tagged on purpose — they aren't player activity.
+- **The code lives in `NEXT_PUBLIC_CELO_ATTRIBUTION_TAG`** (Vercel + `.env.local`), never in the
+  repo: Celo asked not to publish it and this repo is public. It still ends up in the bundle and in
+  every transaction — what's avoided is writing down which code is TypeRush's. A test fails if a
+  `celo_…` literal appears in `lib/attribution.ts`.
+- Missing or invalid value → no tag, the play goes on. A tag never blocks a race.
+- Check after deploy: `verifyTx` from the SDK on a real `play` hash must return the code.
+- Avíspate got its own, different code — don't cross them.
+
 ### Typing rhythm check (added 2026-12-09) — after the MiniPay launch
 
 Launch day (2026-12-09, ~720 players) was won by races of 156 and 193 WPM at 100 % accuracy and 0

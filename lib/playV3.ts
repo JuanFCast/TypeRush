@@ -20,6 +20,7 @@ import {
   modeKey,
   type TokenId,
 } from "./contractsV3";
+import { attributionSuffix } from "./attribution";
 import { feeOverrides, resolveGasSource } from "./feeCurrency";
 import {
   FALLBACK_GAS,
@@ -305,6 +306,8 @@ export function usePlayV3() {
             functionName: "approve",
             args: [game, approveUnits(token)],
             chainId: celo.id,
+            // Etiqueta de atribución de Celo (lib/attribution.ts); undefined = sin ella.
+            dataSuffix: attributionSuffix(),
             ...fee,
           });
           await publicClient.waitForTransactionReceipt({ hash: approveHash });
@@ -320,6 +323,7 @@ export function usePlayV3() {
           // condicionalmente sería adivinar lo que el contrato ya sabe.
           args: [key, token.address],
           chainId: celo.id,
+          dataSuffix: attributionSuffix(),
           ...fee,
         });
 
