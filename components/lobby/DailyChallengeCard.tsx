@@ -6,6 +6,8 @@ import { DURATION } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
 import { usePrizePools } from "@/hooks/usePrizePools";
 import { isDrawRoundNow } from "@/lib/draw";
+import { useDrawTickets } from "@/hooks/useDrawTickets";
+import { useWalletSession } from "@/lib/walletSession";
 import { hasPlayerAlias } from "@/lib/player";
 import {
   ChallengeId,
@@ -49,7 +51,7 @@ export default function DailyChallengeCard({
   playCta,
   children,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const {
     enabled: poolsEnabled,
     state: poolsState,
@@ -61,6 +63,8 @@ export default function DailyChallengeCard({
   const challenges = getChallengesByMode(modeId);
   // Desde la ronda 20798 el pozo se sortea entre las partidas pagadas.
   const draw = isDrawRoundNow();
+  const wallet = useWalletSession();
+  const tickets = useDrawTickets(modeId, wallet.address, draw);
 
   // ¿Ya tiene alias? Se resuelve en un effect, no durante el render: el alias
   // vive en localStorage, que no existe en el servidor, y leerlo al pintar hace
@@ -153,6 +157,22 @@ export default function DailyChallengeCard({
               {draw && (
                 <span className="text-xs font-semibold text-white/80">
                   {t("draw.rule")}
+                </span>
+              )}
+              {/* "🎟 12 boletas hoy · 2 tuyas" (nerdos.fun): ver tus
+                  posibilidades es lo que hace entendible pagar una partida. */}
+              {draw && tickets.state === "ready" && (
+                <span
+                  className="mt-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white"
+                  aria-live="polite"
+                >
+                  {tickets.total === 0
+                    ? t("draw.no_tickets")
+                    : `${t(tickets.total === 1 ? "draw.tickets_today_one" : "draw.tickets_today", { count: tickets.total.toLocaleString(locale) })}${
+                        tickets.mine
+                          ? ` · ${t(tickets.mine === 1 ? "draw.tickets_mine_one" : "draw.tickets_mine", { count: tickets.mine })}`
+                          : ""
+                      }`}
                 </span>
               )}
             </>

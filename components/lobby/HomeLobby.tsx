@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ChallengeId, ModeId } from "@/lib/passages";
 import DailyChallengeCard from "./DailyChallengeCard";
+import DrawAnnouncement from "./DrawAnnouncement";
 import HowToPlay from "./HowToPlay";
 import LeaderboardPreview from "./LeaderboardPreview";
 
@@ -42,6 +43,7 @@ export default function HomeLobby({ playCta, ...card }: Props) {
 
   return (
     <div className="screen-in flex flex-1 flex-col gap-4">
+      <DrawAnnouncement />
       <DailyChallengeCard
         {...card}
         playCta={playCta}

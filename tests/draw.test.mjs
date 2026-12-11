@@ -15,8 +15,10 @@ import {
   findFirstBlockAtOrAfter,
   isDrawDay,
   MAX_TICKETS_PER_PLAY,
+  nextTicketAt,
   pickWinner,
   ticketsForScore,
+  ticketsOf,
   totalTickets,
 } from "../lib/draw.ts";
 
@@ -138,4 +140,23 @@ test("con bloques de 5 s cae en el primero que alcanza el instante", async () =>
 test("si la cadena no ha llegado al instante, no hay bloque (se espera)", async () => {
   const chain = fakeChain(100, 1_000);
   assert.equal(await findFirstBlockAtOrAfter(chain, 5_000), null);
+});
+
+test("siguiente boleta: cuántos puntos faltan para sumar una más", () => {
+  assert.equal(nextTicketAt(0), null); // sin boletas no hay "siguiente"
+  assert.equal(nextTicketAt(120), 500); // 1 boleta → la 2.ª en 500
+  assert.equal(nextTicketAt(500), 1000); // 2 boletas → la 3.ª en 1000
+  assert.equal(nextTicketAt(999), 1000);
+  assert.equal(nextTicketAt(1000), null); // ya tiene el máximo
+});
+
+test("boletas de una wallet: suma todas sus partidas, sin importar mayúsculas", () => {
+  const entries = buildEntries([
+    { txHash: tx(1), wallet: W1, score: 100 }, // 1
+    { txHash: tx(2), wallet: W2, score: 1200 }, // 3
+    { txHash: tx(3), wallet: W1, score: 600 }, // 2
+  ]);
+  assert.equal(ticketsOf(entries, W1), 3);
+  assert.equal(ticketsOf(entries, W2.toUpperCase().replace("0X", "0x")), 3);
+  assert.equal(ticketsOf(entries, "0x3333333333333333333333333333333333333333"), 0);
 });

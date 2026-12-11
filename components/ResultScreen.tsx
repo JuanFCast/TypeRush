@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { formatScore, Stats } from "@/lib/game";
-import { ticketsForScore } from "@/lib/draw";
+import { nextTicketAt, ticketsForScore } from "@/lib/draw";
 import { PAY_CURRENCIES, entryLabel } from "@/lib/gameV2";
 import { useI18n } from "@/lib/i18n/client";
 import type { ModeId } from "@/lib/passages";
@@ -145,6 +145,22 @@ export default function ResultScreen({
               : ticketsForScore(result.score) === 1
                 ? t("result.draw_one")
                 : t("result.draw_many", { count: ticketsForScore(result.score) })}
+          {/* El empujón de nerdos.fun: cuánto falta para la siguiente boleta,
+              o —si fue gratis— cuántas habría dado pagada. */}
+          {drawPlay === "paid" && nextTicketAt(result.score) !== null && (
+            <span className="mt-1 block text-xs font-semibold">
+              {t("result.draw_next", {
+                points: formatScore(nextTicketAt(result.score) ?? 0, locale),
+              })}
+            </span>
+          )}
+          {drawPlay === "free" && ticketsForScore(result.score) > 0 && (
+            <span className="mt-1 block text-xs font-semibold">
+              {ticketsForScore(result.score) === 1
+                ? t("result.draw_free_nudge_one")
+                : t("result.draw_free_nudge", { count: ticketsForScore(result.score) })}
+            </span>
+          )}
         </p>
       )}
 

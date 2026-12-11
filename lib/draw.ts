@@ -78,6 +78,17 @@ export function ticketsForScore(score: number): number {
   return Math.min(MAX_TICKETS_PER_PLAY, 1 + Math.floor(score / TICKET_STEP));
 }
 
+/**
+ * Puntos que hacen falta para la siguiente boleta, o `null` si ya tiene el
+ * máximo (o no tiene ninguna: con 0 puntos no hay "siguiente", hay que jugar).
+ * Es el empujón de nerdos.fun en la pantalla de resultado.
+ */
+export function nextTicketAt(score: number): number | null {
+  const tickets = ticketsForScore(score);
+  if (tickets <= 0 || tickets >= MAX_TICKETS_PER_PLAY) return null;
+  return tickets * TICKET_STEP;
+}
+
 export interface DrawRow {
   txHash: string;
   wallet: string;
@@ -110,6 +121,12 @@ export function buildEntries(rows: DrawRow[]): TicketEntry[] {
 
 export function totalTickets(entries: TicketEntry[]): number {
   return entries.reduce((n, e) => n + e.tickets, 0);
+}
+
+/** Boletas de UNA wallet en la lista (para "N boletas hoy · M tuyas"). */
+export function ticketsOf(entries: TicketEntry[], wallet: string): number {
+  const w = wallet.toLowerCase();
+  return entries.reduce((n, e) => (e.wallet === w ? n + e.tickets : n), 0);
 }
 
 export function drawSeed(blockHash: Hex, modeKey: Hex): Hex {

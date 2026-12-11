@@ -629,6 +629,14 @@ pays any wallet with `played[day][mode]`; only the robot's choice of winner chan
 - ✅ `supabase/v3_draw.sql` was run in production on 2026-12-10 (columns added, pg_cron moved to
   00:13 / 00:17 UTC, verified with `select jobname, schedule from cron.job`).
 - Validated against mainnet on day 20796 (dry): first block ≥ 00:12:00 found exactly, ~4 s.
+- **What the player sees (nerdos.fun's ambient UI, 2026-12-10):** a one-time `DrawAnnouncement`
+  ("New: the pot is now a daily draw", dismiss key `typerush.draw-announce.v1`, self-expires
+  2026-12-31) for the ~720 launch players who learnt "#1 takes it all"; a live counter in the prize
+  block — "🎟 N tickets today · M yours", or "the first paid race could take the whole pot" — from
+  `GET /api/draw/today?mode=&address=` (same `loadDrawRows` + `buildEntries` as the robot; a failed
+  read shows nothing, never 0); and on the result screen "Reach X points for an extra ticket"
+  (`nextTicketAt`) or, after a free race, how many tickets it would have earned paid.
+  Not built yet: the ticket-holders list with odds, and a human-readable version of `/api/draw`.
 
 ### English first (2026-12-10)
 
