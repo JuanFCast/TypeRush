@@ -275,6 +275,20 @@ body {
   white-space: nowrap;
 }
 
+/* Tutoriales por pasos a pantalla completa (components/tutorial/StepDialog). */
+.step-dialog {
+  background:
+    radial-gradient(35rem 24rem at 92% -6%, rgba(2, 207, 131, 0.2), rgba(2, 207, 131, 0) 65%),
+    radial-gradient(30rem 21rem at -8% 108%, rgba(252, 255, 82, 0.3), rgba(252, 255, 82, 0) 65%),
+    var(--color-bg);
+  padding-top: calc(0.75rem + env(safe-area-inset-top));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  animation: step-dialog-in 0.18s ease-out;
+}
+@keyframes step-dialog-in {
+  from { opacity: 0; }
+}
+
 /* Las boletas "tuyas" del ejemplo en la explicación del sorteo. */
 .draw-mine {
   animation: draw-mine 1.6s ease-in-out infinite;

@@ -649,6 +649,11 @@ structure. Presentation only: no draw rule, contract, payment or database change
   `/api/ranking/round`, never a wallet). Names come from `lib/playerNames.ts`, shared by the three routes.
 - **`DrawProof`** replaces the raw-JSON "Verify" link in Historial; `/api/draw` entries gained `name`.
 - **Tickets are drawn with `TicketIcon`**, never the 🎟 emoji (a black line on some phones).
+- **Both tutorials share `components/tutorial/StepDialog.tsx`** (full screen: logo, progress pills, Skip,
+  one idea per step, CTA pinned at the bottom), Avíspate's `howto-*` layout rebuilt in Tailwind.
+  **`HowToPlay` is 4 steps**: the race in miniature (`RaceDemo`) · try it (a short phrase typed in the
+  REAL `TypeField`; advances by itself, with a way out if the keyboard never opens) · the three letter
+  colours · what is on every day. It replaced a 6-sentence list.
 - ⚠️ **No closing hour and no country in player-facing copy** — players are worldwide, so only the
   countdown is shown (Juan, 2026-12-11). Legal/methodology text says 00:00 UTC.
   `tests/copy-global.test.mjs` fails if "Colombia" or "7 p.m." comes back.

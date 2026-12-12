@@ -107,9 +107,7 @@ export const es = {
   "draw.one_ticket": "1 boleta",
   "draw.n_tickets": "{count} boletas",
   "draw.how.open": "¿Cómo funciona el sorteo?",
-  "draw.how.kicker": "Paso {n} de {total}",
   "draw.how.close": "Cerrar",
-  "draw.how.next": "Siguiente",
   "draw.how.done": "¡Entendido!",
   "draw.how.s1.title": "Paga una partida, gana boletas",
   "draw.how.s1.text":
@@ -194,17 +192,41 @@ export const es = {
 
   /* --------------------------- Cómo jugar -------------------------------- */
   "howto.title": "Cómo jugar",
-  "howto.close": "Cerrar",
-  "howto.got_it": "Entendido",
-  "howto.step1": "Elige el idioma del texto y el reto.",
-  "howto.step2": "Tienes {seconds} segundos.",
-  "howto.step3": "Escribe exactamente el texto que ves.",
-  "howto.step4":
-    "Los aciertos, los errores y las correcciones se distinguen por color.",
-  "howto.step5": "Tu WPM, tu precisión y tu progreso se calculan en vivo.",
-  "howto.step6": "Tu mejor resultado válido entra al ranking del día.",
-  "howto.step6_draw":
-    "Cuando se acaba el tiempo de la ronda, el premio se sortea entre las partidas pagadas: cada una te da de 1 a {max} boletas. La gratis cuenta para el ranking.",
+  "common.next": "Siguiente",
+  "common.step": "Paso {n} de {total}",
+  "howto.skip": "Saltar",
+  "howto.try": "Quiero probar",
+  "howto.play": "¡A jugar!",
+  "howto.s1.title": "Un texto. {seconds} segundos.",
+  "howto.s1.text":
+    "Escribe exactamente lo que ves antes de que se acabe el tiempo. Más rápido y con menos errores, más puntos.",
+  "howto.s2.title": "Pruébalo tú",
+  "howto.s2.text": "Escribe esta frase, letra por letra.",
+  "howto.s2.phrase": "vamos a correr",
+  "howto.s2.hint": "Toca el texto y empieza a escribir.",
+  "howto.s2.going": "Vas bien, sigue.",
+  "howto.s2.wrong": "La letra roja está mal: bórrala y sigue.",
+  "howto.s2.right": "¡Eso! Así se juega.",
+  "howto.s2.skip": "Seguir sin probar",
+  "howto.s3.title": "¿Te equivocaste? Borra y sigue",
+  "howto.s3.text":
+    "Los colores te dicen cómo vas. Cada error baja un poco tu puntaje, aunque lo corrijas.",
+  "howto.s3.word": "correr",
+  "howto.s3.wrong_letter": "t",
+  "howto.s3.ok": "Bien",
+  "howto.s3.ok_hint": "La letra es la correcta",
+  "howto.s3.wrong": "Error",
+  "howto.s3.wrong_hint": "Bórrala y escríbela de nuevo",
+  "howto.s3.fixed": "Corregida",
+  "howto.s3.fixed_hint": "Ya está bien, pero aquí fallaste",
+  "howto.s4.title": "Listo, ¡a escribir!",
+  "howto.s4.text":
+    "Elige el idioma del texto y el reto que más te guste. Esto es lo que se juega cada día:",
+  "howto.s4.fact_time":
+    "segundos por carrera: tu puntaje sale de tu velocidad y tu precisión",
+  "howto.s4.fact_free": "Una partida gratis al día en cada idioma, para el ranking",
+  "howto.s4.fact_paid":
+    "Cada partida pagada te da de 1 a {max} boletas para el sorteo del premio",
 
   /* -------------------- Toca para empezar (solo móvil) ------------------- */
   "tapstart.cta": "Toca para empezar",
@@ -802,9 +824,7 @@ export const en: Record<MessageKey, string> = {
   "draw.one_ticket": "1 ticket",
   "draw.n_tickets": "{count} tickets",
   "draw.how.open": "How does the draw work?",
-  "draw.how.kicker": "Step {n} of {total}",
   "draw.how.close": "Close",
-  "draw.how.next": "Next",
   "draw.how.done": "Got it!",
   "draw.how.s1.title": "Pay a race, earn tickets",
   "draw.how.s1.text":
@@ -888,16 +908,41 @@ export const en: Record<MessageKey, string> = {
 
   /* ----------------------------- How to play ----------------------------- */
   "howto.title": "How to play",
-  "howto.close": "Close",
-  "howto.got_it": "Got it",
-  "howto.step1": "Pick the text language and the challenge.",
-  "howto.step2": "You get {seconds} seconds.",
-  "howto.step3": "Type exactly the text you see.",
-  "howto.step4": "Hits, mistakes and corrections each have their own colour.",
-  "howto.step5": "Your WPM, accuracy and progress are computed live.",
-  "howto.step6": "Your best valid result goes into the daily ranking.",
-  "howto.step6_draw":
-    "When the round's time runs out, the prize is drawn among paid races: each one gives you 1 to {max} tickets. The free race counts for the ranking.",
+  "common.next": "Next",
+  "common.step": "Step {n} of {total}",
+  "howto.skip": "Skip",
+  "howto.try": "Let me try",
+  "howto.play": "Let's play!",
+  "howto.s1.title": "One text. {seconds} seconds.",
+  "howto.s1.text":
+    "Type exactly what you see before time runs out. Faster and with fewer mistakes means more points.",
+  "howto.s2.title": "Try it yourself",
+  "howto.s2.text": "Type this phrase, letter by letter.",
+  "howto.s2.phrase": "ready to race",
+  "howto.s2.hint": "Tap the text and start typing.",
+  "howto.s2.going": "You're doing great, keep going.",
+  "howto.s2.wrong": "The red letter is wrong: erase it and go on.",
+  "howto.s2.right": "That's it! That's the game.",
+  "howto.s2.skip": "Continue without trying",
+  "howto.s3.title": "Made a mistake? Erase and go on",
+  "howto.s3.text":
+    "The colours tell you how you're doing. Every mistake lowers your score a little, even if you fix it.",
+  "howto.s3.word": "faster",
+  "howto.s3.wrong_letter": "r",
+  "howto.s3.ok": "Right",
+  "howto.s3.ok_hint": "The letter is correct",
+  "howto.s3.wrong": "Mistake",
+  "howto.s3.wrong_hint": "Erase it and type it again",
+  "howto.s3.fixed": "Fixed",
+  "howto.s3.fixed_hint": "Correct now, but you missed it first",
+  "howto.s4.title": "Ready, set, type!",
+  "howto.s4.text":
+    "Pick the text language and the challenge you like best. This is what's on every day:",
+  "howto.s4.fact_time":
+    "seconds per race: your score comes from your speed and accuracy",
+  "howto.s4.fact_free": "One free race a day in each language, for the ranking",
+  "howto.s4.fact_paid":
+    "Every paid race gives you 1 to {max} tickets for the prize draw",
 
   /* --------------------------- Tap to start (mobile) ---------------------- */
   "tapstart.cta": "Tap to start",

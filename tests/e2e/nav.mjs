@@ -84,7 +84,18 @@ const run = async () => {
     check("el tutorial explica los 45 segundos",
       (await body(page)).includes("45 segundos"));
 
-    await page.getByRole("button", { name: /Entendido/i }).click();
+    // Paso 2: se escribe de verdad, en el mismo campo de la carrera.
+    await page.getByRole("button", { name: "Quiero probar" }).click();
+    await page.waitForTimeout(400);
+    await page.keyboard.type("vamos x", { delay: 30 });
+    check("la práctica avisa del error", (await body(page)).includes("bórrala"));
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type("a correr", { delay: 30 });
+    await page.waitForTimeout(1500);
+    check("al terminar la frase pasa solo al paso 3",
+      (await body(page)).includes("paso 3 de 4"));
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await page.getByRole("button", { name: "¡A jugar!" }).click();
     await page.waitForTimeout(600);
     check("se puede cerrar", !(await dialog.count()));
 
