@@ -81,3 +81,32 @@ export function ChevronRightIcon({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Boleta del sorteo. Dibujo propio y no el emoji 🎟️, que en algunos teléfonos
+ * sale como una línea negra: es el símbolo que el jugador tiene que reconocer
+ * igual en el premio, en el ranking, en el resultado y en la explicación.
+ */
+export function TicketIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 30 20" className={className} aria-hidden>
+      <path
+        d="M3.5 1.5h23a2 2 0 0 1 2 2v3.2a3.4 3.4 0 0 0 0 6.6v3.2a2 2 0 0 1-2 2h-23a2 2 0 0 1-2-2v-3.2a3.4 3.4 0 0 0 0-6.6V3.5a2 2 0 0 1 2-2Z"
+        fill="var(--color-celo)"
+        stroke="var(--color-base-dark)"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20.5 4v12"
+        stroke="var(--color-base-dark)"
+        strokeWidth="1.5"
+        strokeDasharray="2 2"
+      />
+      <path
+        d="M13.2 4.2 7.4 10.9h3.3l-.9 4.9 5.9-6.8h-3.4Z"
+        fill="var(--color-brand-deep)"
+      />
+    </svg>
+  );
+}

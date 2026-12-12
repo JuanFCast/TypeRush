@@ -72,7 +72,6 @@ export const es = {
   "home.sub.paid": "Carreras de {seconds} segundos · entrada 0,10 USDT",
   "home.sub.free": "Carreras de {seconds} segundos · primer intento gratis",
   "home.prize.title": "Premio real de hoy · el #1 se lo lleva todo",
-  "home.prize.close": "Cierre diario 7:00 p. m. (Colombia)",
   "home.prize.remaining": "quedan {time}",
   "home.free_used": "Intento gratis utilizado",
   "home.cta.free": "Jugar gratis",
@@ -99,17 +98,61 @@ export const es = {
   /* ------------------------------- Lobby --------------------------------- */
   "lobby.back": "Volver a los modos",
   "lobby.prize": "Premio para el #1",
-  "lobby.prize_draw": "Pozo del sorteo de hoy",
-  "draw.rule": "Se sortea a las 7 p. m. entre las partidas pagadas",
-  "draw.tickets_today": "🎟 {count} boletas hoy",
-  "draw.tickets_today_one": "🎟 1 boleta hoy",
-  "draw.tickets_mine": "{count} tuyas",
-  "draw.tickets_mine_one": "1 tuya",
-  "draw.no_tickets": "🎟 Aún no hay boletas: la primera partida pagada puede llevarse todo el pozo.",
-  "draw.announce.title": "Nuevo: el pozo ahora se sortea",
-  "draw.announce.body":
-    "Ya no gana solo el puntaje más alto. A las 7 p. m. se sortea el pozo entre las partidas pagadas: cada una te da de 1 a 3 boletas según tu puntaje, y puedes jugar cuantas veces quieras. Las partidas gratis siguen contando para el ranking.",
-  "draw.announce.cta": "Entendido",
+  "lobby.prize_draw": "Premio de hoy · por sorteo",
+  "draw.none": "Aún no hay boletas. Una partida pagada te mete al sorteo.",
+  "draw.total": "{count} boletas en el sorteo de hoy",
+  "draw.total_one": "1 boleta en el sorteo de hoy",
+  "draw.mine": "{count} tuyas",
+  "draw.mine_one": "1 tuya",
+  "draw.one_ticket": "1 boleta",
+  "draw.n_tickets": "{count} boletas",
+  "draw.how.open": "¿Cómo funciona el sorteo?",
+  "draw.how.kicker": "Paso {n} de {total}",
+  "draw.how.close": "Cerrar",
+  "draw.how.next": "Siguiente",
+  "draw.how.done": "¡Entendido!",
+  "draw.how.s1.title": "Paga una partida, gana boletas",
+  "draw.how.s1.text":
+    "Cada partida pagada te da boletas para el sorteo de hoy. Mientras mejor escribas, más boletas ganas.",
+  "draw.how.s1.t1": "Por terminar con puntos una partida pagada",
+  "draw.how.s1.t_points": "Con {points} puntos o más (unas {wpm} PPM)",
+  "draw.how.s1.note":
+    "Hasta {max} boletas por partida, y puedes jugar todas las que quieras: se suman.",
+  "draw.how.s2.title": "La gratis es para el ranking",
+  "draw.how.s2.text":
+    "Tu partida gratis del día te pone en el ranking, pero no da boletas. Al sorteo solo entran las pagadas.",
+  "draw.how.s2.free": "Partida gratis",
+  "draw.how.s2.free_gets": "Ranking",
+  "draw.how.s2.paid": "Pagada · {amount}",
+  "draw.how.s2.paid_gets": "Ranking + sorteo del premio",
+  "draw.how.s3.title": "Una boleta se lleva todo el pozo",
+  "draw.how.s3.text":
+    "Cuando se acaba el tiempo de la ronda, se saca una boleta al azar. Su dueño se lleva el pozo completo de esa modalidad, directo a su wallet.",
+  "draw.how.s3.example":
+    "Ejemplo: hay {total} boletas y {mine} son tuyas. Tienes {pct} % de chance de ganar.",
+  "draw.how.s3.note":
+    "Se sortea unos {min} minutos después del cierre. Es público: en Historial puedes ver cómo salió cada ganador.",
+  "draw.holders.title": "En el sorteo de hoy",
+  "draw.holders.rule":
+    "Cada partida pagada da 1 boleta, y 1 más por cada {points} puntos. Máximo {max} por partida.",
+  "draw.holders.empty":
+    "Nadie tiene boletas todavía. Una partida pagada te mete al sorteo.",
+  "draw.holders.chance": "{pct} % de chance",
+  "draw.holders.more": "Ver los {count}",
+  "draw.holders.less": "Ver menos",
+  "draw.proof.show": "¿Cómo se sorteó?",
+  "draw.proof.hide": "Ocultar el sorteo",
+  "draw.proof.loading": "Cargando el sorteo…",
+  "draw.proof.error": "No pudimos cargar este sorteo.",
+  "draw.proof.how":
+    "El número ganador salió de un bloque de la red Celo creado después de cerrar la lista de boletas. Nadie podía saberlo antes.",
+  "draw.proof.verified": "Volvimos a hacer la cuenta con la red Celo y coincide.",
+  "draw.proof.winning": "Ganadora",
+  "draw.proof.winning_value": "boleta {n} de {total}",
+  "draw.proof.block": "Bloque",
+  "draw.proof.seed": "Semilla",
+  "draw.proof.range_one": "boleta {from}",
+  "draw.proof.range": "boletas {from}–{to}",
   "lobby.win_both": "gana los dos",
   "lobby.play_free": "Jugar gratis",
   "lobby.next_free": "Próximo gratis en {time}",
@@ -127,7 +170,7 @@ export const es = {
   "play.support":
     "Escribe el texto exacto antes de que se acabe el tiempo. El puntaje más alto al cierre se lleva el pozo.",
   "play.support_draw":
-    "Escribe el texto exacto antes de que se acabe el tiempo. Cada partida pagada te da boletas para el sorteo del pozo.",
+    "Escribe el texto exacto antes de que se acabe el tiempo. Cada partida pagada te da de 1 a {max} boletas para el sorteo de hoy: a más puntaje, más boletas.",
   "play.prize.preparing": "Preparando el premio de hoy…",
   "play.prize.error": "No pudimos leer el premio de hoy.",
   "play.prize.retry": "Reintentar",
@@ -137,6 +180,8 @@ export const es = {
   "play.entry.checking": "Comprobando tu entrada…",
   "play.entry.free": "Tienes tu intento gratis de hoy",
   "play.entry.paid": "Intento gratis usado · entrada {amount}",
+  "play.entry.paid_draw":
+    "Entrada {amount} · te da de 1 a {max} boletas · el 80 % va al premio",
   "play.entry.practice": "Partida de práctica, sin premio",
   "play.cta.paid": "Jugar por {amount}",
   "play.howto": "Cómo jugar",
@@ -159,7 +204,7 @@ export const es = {
   "howto.step5": "Tu WPM, tu precisión y tu progreso se calculan en vivo.",
   "howto.step6": "Tu mejor resultado válido entra al ranking del día.",
   "howto.step6_draw":
-    "El pozo se sortea a las 7 p. m. entre las partidas pagadas. Cada una te da de 1 a 3 boletas: 1 por jugar y 1 más cada 500 puntos. Las gratis cuentan solo para el ranking.",
+    "Cuando se acaba el tiempo de la ronda, el premio se sortea entre las partidas pagadas: cada una te da de 1 a {max} boletas. La gratis cuenta para el ranking.",
 
   /* -------------------- Toca para empezar (solo móvil) ------------------- */
   "tapstart.cta": "Toca para empezar",
@@ -181,8 +226,8 @@ export const es = {
   "result.draw_free":
     "Las partidas gratis no entran al sorteo, pero sí al ranking de hoy.",
   "result.draw_none": "Esta partida no sumó puntos, así que no dio boletas.",
-  "result.draw_one": "Esta partida te dio 1 boleta para el sorteo de hoy.",
-  "result.draw_many": "Esta partida te dio {count} boletas para el sorteo de hoy.",
+  "result.draw_one": "¡Ganaste 1 boleta para el sorteo de hoy!",
+  "result.draw_many": "¡Ganaste {count} boletas para el sorteo de hoy!",
   "result.draw_next": "Llega a {points} puntos y ganas una boleta extra.",
   "result.draw_free_nudge": "Con este puntaje, una partida pagada te habría dado {count} boletas.",
   "result.draw_free_nudge_one": "Con este puntaje, una partida pagada te habría dado 1 boleta.",
@@ -237,13 +282,15 @@ export const es = {
   "ranking.error": "No pudimos cargar el ranking ahora.",
   "ranking.top5": "Top 5 · {mode}",
   "ranking.empty": "Aún no hay partidas en este modo en el periodo de hoy.",
-  "ranking.period": "Periodo actual (hora Colombia)",
+  "ranking.period": "Ronda actual",
   "ranking.your_position": "Tu posición",
   "ranking.no_score_mode":
     "Aún no tienes puntaje en {mode}. Juega una partida para aparecer aquí.",
   "ranking.you": "Tú",
   "ranking.live": "Ranking de hoy",
   "ranking.live_sub": "Los mejores puntajes de la ronda de hoy.",
+  "ranking.live_sub_draw":
+    "El premio se sortea entre quienes tienen boletas. El puntaje te da más boletas y tu puesto en el ranking.",
   "ranking.top_n": "Top {count} · {mode}",
   "ranking.see_full": "Ver ranking completo",
   "ranking.retry": "Reintentar",
@@ -282,14 +329,13 @@ export const es = {
   "winners.error":
     "No pudimos cargar el historial de ganadores ahora. Inténtalo de nuevo en un momento.",
   "winners.empty":
-    "Todavía no hay rondas cerradas. La primera aparecerá tras el cierre de las 7:00 p. m. (Colombia).",
+    "Todavía no hay rondas cerradas. La primera aparecerá cuando cierre la ronda de hoy.",
   "winners.more": "Ver {count} más",
   "winners.no_winner": "Sin ganador",
   "winners.rolled": "Nadie pudo cobrarlo: el pozo pasó al día siguiente.",
   "winners.tx": "Ver transacción",
   "winners.points": "{score} pts",
   "winners.draw": "Ganó por sorteo entre {count} boletas",
-  "winners.draw_verify": "Verificar sorteo",
 
   /* -------------------------------- Perfil ------------------------------- */
   "profile.title": "Tu perfil",
@@ -302,6 +348,11 @@ export const es = {
   "profile.language": "Idioma de la app",
   "profile.language_hint":
     "Cambia el idioma de toda la interfaz. Se conserva al navegar y al recargar.",
+  "season.title": "Modo navidad",
+  "season.hint": "Luces, nieve y el gorro de Papá Noel. Se apaga solo el 11 de enero.",
+  "season.on": "Encendido",
+  "season.off": "Apagado",
+  "season.greeting": "¡Felices fiestas!",
   "profile.wallet_title": "Wallet para premios",
   "profile.wallet_desc":
     "Es la wallet donde recibes tu premio (USDT y COPm) si ganas el premio del día. En MiniPay es tu misma wallet: la vinculas una vez y listo.",
@@ -418,6 +469,8 @@ export const es = {
   "v3.dev.cta": "Jugar (práctica)",
   "v3.dev.notice": "Modo desarrollo · no cobra · no entra al ranking",
   "v3.entry.free": "Sin costo de entrada · solo comisión de red",
+  "v3.entry.free_draw":
+    "Entrada gratis, solo comisión de red. Cuenta para el ranking, no para el sorteo.",
   "v3.stage.switching": "Cambiando a Celo…",
   "v3.stage.checking": "Comprobando tu jugada…",
   "v3.stage.approving": "Autoriza USDT para tus próximas carreras",
@@ -514,7 +567,7 @@ export const es = {
 
   // Hoy.
   "stats.today.title": "Hoy",
-  "stats.today.round": "Ronda {day} · cierra a las 7 p. m. (Colombia)",
+  "stats.today.round": "Ronda {day}",
   "stats.today.dau": "Jugadores de hoy",
   "stats.today.dau_hint": "Wallets distintas que jugaron en la ronda abierta.",
   "stats.today.plays": "Carreras iniciadas",
@@ -613,7 +666,7 @@ export const es = {
   "stats.method.sources":
     "Las cifras salen de las participaciones y resultados de GameV3 guardados en la base de datos, y de lecturas directas al contrato en Celo mainnet.",
   "stats.method.day":
-    "El día de la ronda lo dice el contrato, no el reloj del dispositivo. Cada día va de 7 p. m. a 7 p. m. hora de Colombia.",
+    "El día de la ronda lo dice el contrato, no el reloj del dispositivo. Cada ronda va de 00:00 a 00:00 UTC.",
   "stats.method.scope":
     "Solo se cuenta GameV3. El historial de V2 no se suma: sus identidades no eran wallets y mezclarlas contaría dos veces a la misma persona.",
   "stats.method.currency":
@@ -714,7 +767,6 @@ export const en: Record<MessageKey, string> = {
   "home.sub.paid": "{seconds}-second races · 0.10 USDT entry",
   "home.sub.free": "{seconds}-second races · first try free",
   "home.prize.title": "Today's real prize · #1 takes it all",
-  "home.prize.close": "Daily close at 7:00 p.m. (Colombia)",
   "home.prize.remaining": "{time} left",
   "home.free_used": "Free try already used",
   "home.cta.free": "Play free",
@@ -741,17 +793,60 @@ export const en: Record<MessageKey, string> = {
   /* -------------------------------- Lobby -------------------------------- */
   "lobby.back": "Back to modes",
   "lobby.prize": "Prize for #1",
-  "lobby.prize_draw": "Today's draw pot",
-  "draw.rule": "Drawn at 7 p.m. (Colombia) among paid races",
-  "draw.tickets_today": "🎟 {count} tickets today",
-  "draw.tickets_today_one": "🎟 1 ticket today",
-  "draw.tickets_mine": "{count} yours",
-  "draw.tickets_mine_one": "1 yours",
-  "draw.no_tickets": "🎟 No tickets yet: the first paid race could take the whole pot.",
-  "draw.announce.title": "New: the pot is now a daily draw",
-  "draw.announce.body":
-    "The top score no longer takes it all. At 7 p.m. (Colombia) the pot is drawn among paid races: each one gives you 1 to 3 tickets based on your score, and you can play as many times as you like. Free races still count for the ranking.",
-  "draw.announce.cta": "Got it",
+  "lobby.prize_draw": "Today's prize · by draw",
+  "draw.none": "No tickets yet. A paid race gets you in the draw.",
+  "draw.total": "{count} tickets in today's draw",
+  "draw.total_one": "1 ticket in today's draw",
+  "draw.mine": "{count} yours",
+  "draw.mine_one": "1 yours",
+  "draw.one_ticket": "1 ticket",
+  "draw.n_tickets": "{count} tickets",
+  "draw.how.open": "How does the draw work?",
+  "draw.how.kicker": "Step {n} of {total}",
+  "draw.how.close": "Close",
+  "draw.how.next": "Next",
+  "draw.how.done": "Got it!",
+  "draw.how.s1.title": "Pay a race, earn tickets",
+  "draw.how.s1.text":
+    "Every paid race gives you tickets for today's draw. The better you type, the more tickets you get.",
+  "draw.how.s1.t1": "For finishing a paid race with points",
+  "draw.how.s1.t_points": "With {points} points or more (about {wpm} WPM)",
+  "draw.how.s1.note":
+    "Up to {max} tickets per race, and you can play as many as you like: they add up.",
+  "draw.how.s2.title": "The free race is for the ranking",
+  "draw.how.s2.text":
+    "Your free race of the day puts you in the ranking, but it doesn't give tickets. Only paid races enter the draw.",
+  "draw.how.s2.free": "Free race",
+  "draw.how.s2.free_gets": "Ranking",
+  "draw.how.s2.paid": "Paid · {amount}",
+  "draw.how.s2.paid_gets": "Ranking + prize draw",
+  "draw.how.s3.title": "One ticket takes the whole pot",
+  "draw.how.s3.text":
+    "When the round's time runs out, one ticket is drawn at random. Its owner takes that mode's whole pot, straight to their wallet.",
+  "draw.how.s3.example":
+    "Example: there are {total} tickets and {mine} are yours. You have a {pct}% chance to win.",
+  "draw.how.s3.note":
+    "The draw runs about {min} minutes after closing. It's public: in History you can see how every winner was drawn.",
+  "draw.holders.title": "In today's draw",
+  "draw.holders.rule":
+    "Every paid race gives 1 ticket, plus 1 more for every {points} points. Up to {max} per race.",
+  "draw.holders.empty": "Nobody has tickets yet. A paid race gets you in the draw.",
+  "draw.holders.chance": "{pct}% chance",
+  "draw.holders.more": "See all {count}",
+  "draw.holders.less": "See less",
+  "draw.proof.show": "How was it drawn?",
+  "draw.proof.hide": "Hide the draw",
+  "draw.proof.loading": "Loading the draw…",
+  "draw.proof.error": "We couldn't load this draw.",
+  "draw.proof.how":
+    "The winning number came from a Celo block created after the ticket list was closed. Nobody could know it in advance.",
+  "draw.proof.verified": "We redid the maths against Celo and it matches.",
+  "draw.proof.winning": "Winner",
+  "draw.proof.winning_value": "ticket {n} of {total}",
+  "draw.proof.block": "Block",
+  "draw.proof.seed": "Seed",
+  "draw.proof.range_one": "ticket {from}",
+  "draw.proof.range": "tickets {from}–{to}",
   "lobby.win_both": "win both",
   "lobby.play_free": "Play free",
   "lobby.next_free": "Next free try in {time}",
@@ -769,7 +864,7 @@ export const en: Record<MessageKey, string> = {
   "play.support":
     "Type the exact text before time runs out. The highest score at closing time takes the pot.",
   "play.support_draw":
-    "Type the exact text before time runs out. Every paid race gives you tickets for the pot draw.",
+    "Type the exact text before time runs out. Every paid race earns 1 to {max} tickets for today's draw: the higher your score, the more tickets.",
   "play.prize.preparing": "Getting today's prize ready…",
   "play.prize.error": "We couldn't read today's prize.",
   "play.prize.retry": "Try again",
@@ -779,6 +874,8 @@ export const en: Record<MessageKey, string> = {
   "play.entry.checking": "Checking your entry…",
   "play.entry.free": "You still have today's free attempt",
   "play.entry.paid": "Free attempt used · entry {amount}",
+  "play.entry.paid_draw":
+    "Entry {amount} · earns 1 to {max} tickets · 80% goes to the prize",
   "play.entry.practice": "Practice race, no prize",
   "play.cta.paid": "Play for {amount}",
   "play.howto": "How to play",
@@ -800,7 +897,7 @@ export const en: Record<MessageKey, string> = {
   "howto.step5": "Your WPM, accuracy and progress are computed live.",
   "howto.step6": "Your best valid result goes into the daily ranking.",
   "howto.step6_draw":
-    "The pot is drawn at 7 p.m. (Colombia) among paid races. Each one gives you 1 to 3 tickets: 1 for playing and 1 more every 500 points. Free races count for the ranking only.",
+    "When the round's time runs out, the prize is drawn among paid races: each one gives you 1 to {max} tickets. The free race counts for the ranking.",
 
   /* --------------------------- Tap to start (mobile) ---------------------- */
   "tapstart.cta": "Tap to start",
@@ -821,8 +918,8 @@ export const en: Record<MessageKey, string> = {
   "result.no_best": "No record yet",
   "result.draw_free": "Free races don't enter the draw, but they do count for today's ranking.",
   "result.draw_none": "This race scored no points, so it earned no tickets.",
-  "result.draw_one": "This race earned you 1 ticket for today's draw.",
-  "result.draw_many": "This race earned you {count} tickets for today's draw.",
+  "result.draw_one": "You earned 1 ticket for today's draw!",
+  "result.draw_many": "You earned {count} tickets for today's draw!",
   "result.draw_next": "Reach {points} points for an extra ticket.",
   "result.draw_free_nudge": "With this score, a paid race would have given you {count} tickets.",
   "result.draw_free_nudge_one": "With this score, a paid race would have given you 1 ticket.",
@@ -879,13 +976,15 @@ export const en: Record<MessageKey, string> = {
   "ranking.error": "We couldn't load the ranking right now.",
   "ranking.top5": "Top 5 · {mode}",
   "ranking.empty": "No races in this mode yet in today's period.",
-  "ranking.period": "Current period (Colombia time)",
+  "ranking.period": "Current round",
   "ranking.your_position": "Your position",
   "ranking.no_score_mode":
     "You don't have a score in {mode} yet. Play a race to show up here.",
   "ranking.you": "You",
   "ranking.live": "Today's ranking",
   "ranking.live_sub": "The best scores of today's round.",
+  "ranking.live_sub_draw":
+    "The prize is drawn among ticket holders. Your score earns you more tickets and your place in the ranking.",
   "ranking.top_n": "Top {count} · {mode}",
   "ranking.see_full": "See full ranking",
   "ranking.retry": "Retry",
@@ -924,14 +1023,13 @@ export const en: Record<MessageKey, string> = {
   "winners.error":
     "We couldn't load the winners history right now. Please try again in a moment.",
   "winners.empty":
-    "No closed rounds yet. The first one will show up after the 7:00 p.m. (Colombia) close.",
+    "No closed rounds yet. The first one will show up when today's round closes.",
   "winners.more": "Show {count} more",
   "winners.no_winner": "No winner",
   "winners.rolled": "Nobody claimed it: the pot rolled over to the next day.",
   "winners.tx": "View transaction",
   "winners.points": "{score} pts",
   "winners.draw": "Won by draw among {count} tickets",
-  "winners.draw_verify": "Verify the draw",
 
   /* ------------------------------- Profile ------------------------------- */
   "profile.title": "Your profile",
@@ -944,6 +1042,11 @@ export const en: Record<MessageKey, string> = {
   "profile.language": "App language",
   "profile.language_hint":
     "Changes the language of the whole interface. It sticks as you navigate and reload.",
+  "season.title": "Christmas mode",
+  "season.hint": "Lights, snow and the Santa hat. It turns itself off on January 11.",
+  "season.on": "On",
+  "season.off": "Off",
+  "season.greeting": "Happy holidays!",
   "profile.wallet_title": "Prize wallet",
   "profile.wallet_desc":
     "This is the wallet where you get your prize (USDT and COPm) if you win the day's prize. In MiniPay it's your same wallet: link it once and you're done.",
@@ -1059,6 +1162,8 @@ export const en: Record<MessageKey, string> = {
   "v3.dev.cta": "Play (practice)",
   "v3.dev.notice": "Development mode · no charge · not ranked",
   "v3.entry.free": "No entry fee · network fee only",
+  "v3.entry.free_draw":
+    "Free entry, network fee only. It counts for the ranking, not the draw.",
   "v3.stage.switching": "Switching to Celo…",
   "v3.stage.checking": "Checking your play…",
   "v3.stage.approving": "Authorize USDT for your next races",
@@ -1150,7 +1255,7 @@ export const en: Record<MessageKey, string> = {
     "There is more history than this page can walk through at once. All-time totals are left blank rather than reported short.",
 
   "stats.today.title": "Today",
-  "stats.today.round": "Round {day} · closes at 7 p.m. (Colombia)",
+  "stats.today.round": "Round {day}",
   "stats.today.dau": "Players today",
   "stats.today.dau_hint": "Distinct wallets that played in the open round.",
   "stats.today.plays": "Races started",
@@ -1244,7 +1349,7 @@ export const en: Record<MessageKey, string> = {
   "stats.method.sources":
     "The figures come from GameV3 entries and results stored in the database, and from direct reads of the contract on Celo mainnet.",
   "stats.method.day":
-    "The round's day comes from the contract, not the device clock. Each day runs 7 p.m. to 7 p.m. Colombia time.",
+    "The round's day comes from the contract, not the device clock. Each round runs from 00:00 to 00:00 UTC.",
   "stats.method.scope":
     "Only GameV3 is counted. V2 history is not added in: its identities were not wallets, and mixing them would count the same person twice.",
   "stats.method.currency":

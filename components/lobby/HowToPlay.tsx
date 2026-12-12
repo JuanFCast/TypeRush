@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { DURATION } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 import RaceDemo from "../RaceDemo";
-import { isDrawRoundNow } from "@/lib/draw";
+import { isDrawRoundNow, MAX_TICKETS_PER_PLAY } from "@/lib/draw";
 
 const STEPS: MessageKey[] = [
   "howto.step1",
@@ -38,7 +39,10 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  // En un portal: el lobby entra con `.screen-in`, y una animación de `transform`
+  // atrapa a los `fixed` de dentro — la ventana salía recortada, por detrás de la
+  // cabecera y de la barra de abajo.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-base-dark/45 p-4 sm:items-center"
       onClick={onClose}
@@ -74,7 +78,10 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
                 {i + 1}
               </span>
               <span className="text-sm leading-relaxed text-ink">
-                {t(key, { seconds: DURATION })}
+                {t(key, {
+                  seconds: DURATION,
+                  max: MAX_TICKETS_PER_PLAY,
+                })}
               </span>
             </li>
           ))}
@@ -92,6 +99,7 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
           {t("howto.got_it")}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

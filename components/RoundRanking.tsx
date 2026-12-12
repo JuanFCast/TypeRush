@@ -4,7 +4,9 @@ import Link from "next/link";
 import { type ModeRankingEntry } from "@/lib/leaderboard";
 import { getMode, type ModeId } from "@/lib/passages";
 import { useI18n } from "@/lib/i18n/client";
+import { ticketsOfPlayer, type DrawTickets } from "@/hooks/useDrawTickets";
 import { useModeRanking } from "@/hooks/useModeRanking";
+import { TicketBadge } from "@/components/draw/DrawHolders";
 import { formatScore } from "@/lib/game";
 import { displayPlayerName } from "@/lib/displayName";
 
@@ -16,6 +18,8 @@ type Props = {
   showFullLink?: boolean;
   /** Oculta el encabezado propio cuando la pantalla ya tiene su título. */
   hideHeading?: boolean;
+  /** Boletas de la ronda: cada fila enseña las suyas. */
+  tickets: DrawTickets;
   className?: string;
 };
 
@@ -32,6 +36,7 @@ export default function RoundRanking({
   limit = 3,
   showFullLink = false,
   hideHeading = false,
+  tickets,
   className = "",
 }: Props) {
   const { t, locale } = useI18n();
@@ -123,6 +128,7 @@ export default function RoundRanking({
                 <Row
                   key={entry.playerId}
                   entry={entry}
+                  tickets={ticketsOfPlayer(tickets, entry.playerId)}
                   youLabel={t("ranking.you")}
                   anonymousLabel={t("ranking.anonymous")}
                   locale={locale}
@@ -137,6 +143,7 @@ export default function RoundRanking({
                   </tr>
                   <Row
                     entry={meOutside}
+                    tickets={ticketsOfPlayer(tickets, meOutside.playerId)}
                     youLabel={t("ranking.you")}
                     anonymousLabel={t("ranking.anonymous")}
                     locale={locale}
@@ -180,11 +187,13 @@ export default function RoundRanking({
 
 function Row({
   entry,
+  tickets,
   youLabel,
   anonymousLabel,
   locale,
 }: {
   entry: ModeRankingEntry;
+  tickets: number;
   youLabel: string;
   anonymousLabel: string;
   locale: string;
@@ -212,6 +221,7 @@ function Row({
               {youLabel}
             </span>
           )}
+          <TicketBadge count={tickets} />
         </span>
       </td>
       <td className="py-1.5 pr-1 text-right font-mono text-xs tabular-nums">

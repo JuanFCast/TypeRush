@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { DURATION } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
-import { usePrizePools } from "@/hooks/usePrizePools";
-import { isDrawRoundNow } from "@/lib/draw";
-import { useDrawTickets } from "@/hooks/useDrawTickets";
-import { useWalletSession } from "@/lib/walletSession";
+import { MAX_TICKETS_PER_PLAY } from "@/lib/draw";
+import type { DrawTickets } from "@/hooks/useDrawTickets";
+import PrizePanel from "@/components/draw/PrizePanel";
 import { hasPlayerAlias } from "@/lib/player";
 import {
   ChallengeId,
@@ -22,6 +21,9 @@ type Props = {
   challengeId: ChallengeId;
   onChallengeChange: (id: ChallengeId) => void;
   onShowHowTo: () => void;
+  /** ¿La ronda abierta es por sorteo? Y sus boletas. */
+  draw: boolean;
+  tickets: DrawTickets;
   /** El botón de jugar, que trae su propio estado leído del contrato. */
   playCta: ReactNode;
   /** Top 3 de la ronda: columna derecha en escritorio. */
@@ -48,24 +50,13 @@ export default function DailyChallengeCard({
   challengeId,
   onChallengeChange,
   onShowHowTo,
+  draw,
+  tickets,
   playCta,
   children,
 }: Props) {
-  const { t, locale } = useI18n();
-  const {
-    enabled: poolsEnabled,
-    state: poolsState,
-    pools,
-    present,
-    closesIn,
-    retry: retryPools,
-  } = usePrizePools(modeId);
+  const { t } = useI18n();
   const challenges = getChallengesByMode(modeId);
-  // Desde la ronda 20798 el pozo se sortea entre las partidas pagadas.
-  const draw = isDrawRoundNow();
-  const wallet = useWalletSession();
-  const tickets = useDrawTickets(modeId, wallet.address, draw);
-
   // ¿Ya tiene alias? Se resuelve en un effect, no durante el render: el alias
   // vive en localStorage, que no existe en el servidor, y leerlo al pintar hace
   // que el HTML del servidor y el del cliente no coincidan (error de
@@ -78,7 +69,7 @@ export default function DailyChallengeCard({
 
   return (
     <section
-      className="flex flex-col gap-4 rounded-3xl border border-line bg-surface2 p-5 shadow-card sm:p-6 min-[860px]:flex-row min-[860px]:items-stretch min-[860px]:gap-7 min-[860px]:p-7"
+      className="xmas-holly relative flex flex-col gap-4 rounded-3xl border border-line bg-surface2 p-5 shadow-card sm:p-6 min-[860px]:flex-row min-[860px]:items-stretch min-[860px]:gap-7 min-[860px]:p-7"
       aria-label={t("play.tag")}
     >
       {/* ---------------- Columna de acción ---------------- */}
@@ -91,93 +82,12 @@ export default function DailyChallengeCard({
           {t("play.title", { seconds: DURATION })}
         </h1>
         <p className="text-sm font-semibold leading-relaxed text-muted">
-          {t(draw ? "play.support_draw" : "play.support")}
+          {t(draw ? "play.support_draw" : "play.support", {
+            max: MAX_TICKETS_PER_PLAY,
+          })}
         </p>
 
-        {/* Premio real de la ronda. Altura reservada: el monto llega async y no
-            debe empujar el CTA hacia abajo cuando aparece.
-
-            Un pozo en CERO se muestra como cero: una ronda recién abierta vale
-            0 de verdad. Lo que nunca se pinta es un número inventado cuando la
-            lectura falló — para eso está el estado de error con reintento. */}
-        <div className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1 rounded-2xl border border-base-dark bg-base-dark px-4 py-3 text-center text-white">
-          {!poolsEnabled ? (
-            <span className="text-sm font-semibold text-white/80">
-              {t("play.prize.preparing")}
-            </span>
-          ) : poolsState === "error" ? (
-            <>
-              <span className="text-sm font-semibold text-white/80">
-                {t("play.prize.error")}
-              </span>
-              <button
-                type="button"
-                onClick={retryPools}
-                className="mt-1 min-h-11 rounded-xl border border-white/30 px-4 text-sm font-bold text-white transition active:scale-95"
-              >
-                {t("play.prize.retry")}
-              </button>
-            </>
-          ) : poolsState === "loading" || present.length === 0 ? (
-            <>
-              <span className="text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white/80">
-                {t(draw ? "lobby.prize_draw" : "lobby.prize")}
-              </span>
-              <span
-                aria-hidden
-                className="h-8 w-40 animate-pulse rounded-lg bg-white/15"
-              />
-              <span className="sr-only">{t("play.prize.preparing")}</span>
-            </>
-          ) : (
-            <>
-              <span className="text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white/80">
-                {t(draw ? "lobby.prize_draw" : "lobby.prize")}
-              </span>
-              <span className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
-                {present.map((c, i) => (
-                  <span key={c.id} className="flex items-baseline gap-1.5">
-                    {i > 0 && (
-                      <span className="text-lg font-black text-brand">+</span>
-                    )}
-                    <span className="font-mono text-2xl font-extrabold leading-tight tabular-nums text-brand">
-                      {pools[c.id]}
-                    </span>
-                    <span className="text-xs font-bold text-white/90">
-                      {c.symbol}
-                    </span>
-                  </span>
-                ))}
-              </span>
-              <span className="text-xs font-semibold tabular-nums text-white/80">
-                {closesIn
-                  ? t("play.closes_in", { time: closesIn })
-                  : t("home.prize.close")}
-              </span>
-              {draw && (
-                <span className="text-xs font-semibold text-white/80">
-                  {t("draw.rule")}
-                </span>
-              )}
-              {/* "🎟 12 boletas hoy · 2 tuyas" (nerdos.fun): ver tus
-                  posibilidades es lo que hace entendible pagar una partida. */}
-              {draw && tickets.state === "ready" && (
-                <span
-                  className="mt-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white"
-                  aria-live="polite"
-                >
-                  {tickets.total === 0
-                    ? t("draw.no_tickets")
-                    : `${t(tickets.total === 1 ? "draw.tickets_today_one" : "draw.tickets_today", { count: tickets.total.toLocaleString(locale) })}${
-                        tickets.mine
-                          ? ` · ${t(tickets.mine === 1 ? "draw.tickets_mine_one" : "draw.tickets_mine", { count: tickets.mine })}`
-                          : ""
-                      }`}
-                </span>
-              )}
-            </>
-          )}
-        </div>
+        <PrizePanel modeId={modeId} draw={draw} tickets={tickets} />
 
         {/* Modalidad: el idioma del TEXTO que se teclea (y, por comodidad,
             también el de la app). El pasaje nunca se traduce. */}

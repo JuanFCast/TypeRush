@@ -3,6 +3,8 @@ import { createPublicClient } from "viem";
 import { celo } from "viem/chains";
 import { CELO_TRANSPORT } from "@/lib/chain";
 import { modeKey } from "@/lib/contractsV3";
+import { displayPlayerName } from "@/lib/displayName";
+import { loadPlayerNames } from "@/lib/playerNames";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
   drawFreezeSeconds,
@@ -29,7 +31,7 @@ export const dynamic = "force-dynamic";
  *      `semilla mod total` es de quien cobró.
  *
  * Cada partida se identifica por el hash de la transacción que la pagó (cada
- * jugador conoce los suyos), nunca por la wallet: la regla de MiniPay es no
+ * jugador conoce los suyos) y por su alias actual, nunca por la wallet: la regla de MiniPay es no
  * pintar direcciones, y esta respuesta no necesita ninguna para verificarse.
  * Lo que la lista no puede probar sola es que esté COMPLETA; eso lo cubre que
  * cada jugador encuentre sus propias partidas en ella.
@@ -138,6 +140,11 @@ export async function GET(req: Request) {
     /* ver arriba */
   }
 
+  // El nombre es un adorno: si no se puede leer, la prueba sale igual sin él.
+  const nameOf = await loadPlayerNames(getSupabaseAdmin(), entries).catch(
+    () => () => "",
+  );
+
   return NextResponse.json(
     {
       day,
@@ -152,6 +159,8 @@ export async function GET(req: Request) {
         payoutTx: row.tx_hash,
         entries: entries.map((e) => ({
           txHash: e.txHash,
+          // Un alias con forma de dirección tampoco sale (regla de MiniPay).
+          name: displayPlayerName(nameOf(e.wallet), ""),
           score: e.score,
           tickets: e.tickets,
         })),

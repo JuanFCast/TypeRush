@@ -17,7 +17,7 @@ export default function ProfileIdentity() {
 
   return (
     <ProfileCard className="flex flex-col items-center gap-2 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand-deep">
+      <span className="xmas-hat relative grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand-deep">
         <TypeRushBolt className="h-7 w-7" />
       </span>
       <AliasEditor />

@@ -30,6 +30,7 @@ import { outboundLinkProps } from "@/lib/deeplink";
 import { useWalletSession } from "@/lib/walletSession";
 import { buildPassage, type ChallengeId, type ModeId } from "@/lib/passages";
 import { useWelcomeGas } from "./WelcomeGasBridge";
+import { isDrawRoundNow, MAX_TICKETS_PER_PLAY } from "@/lib/draw";
 import TypeRushBolt from "./brand/TypeRushBolt";
 import {
   initialDraft,
@@ -206,11 +207,16 @@ export default function PlayV3Button({
         ? t("play.cta.paid", { amount: price })
         : t("common.checking");
 
+  // En la ronda por sorteo se dice qué da cada partida JUSTO antes de pagarla.
+  const draw = isDrawRoundNow();
   const support =
     entryState === "free"
-      ? t("v3.entry.free")
+      ? t(draw ? "v3.entry.free_draw" : "v3.entry.free")
       : entryState === "paid"
-        ? t("play.entry.paid", { amount: price })
+        ? t(draw ? "play.entry.paid_draw" : "play.entry.paid", {
+            amount: price,
+            max: MAX_TICKETS_PER_PLAY,
+          })
         : t("play.entry.checking");
 
   /** ¿Puede esta wallet quedarse con el nombre? `null` si no se pudo preguntar. */

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import AppShell from "@/components/AppShell";
-import { TrophyIcon, UserIcon } from "@/components/brand/icons";
+import { TicketIcon, TrophyIcon, UserIcon } from "@/components/brand/icons";
+import DrawProof from "@/components/draw/DrawProof";
 import { useI18n } from "@/lib/i18n/client";
 import { celoscanTx } from "@/lib/chain";
 import { COPM_DECIMALS, USDT_DECIMALS } from "@/lib/contractsV3";
@@ -299,15 +300,24 @@ function RoundCard({
   const copm = fmtUnits(round.prizeCopm, COPM_DECIMALS, locale);
   const prize = [usdt && `${usdt} USDT`, copm && `${copm} COPm`].filter(Boolean);
 
-  const when = round.periodEnd
-    ? new Intl.DateTimeFormat(locale, {
-        timeZone: "America/Bogota",
-        day: "numeric",
-        month: "short",
-      }).format(new Date(round.periodEnd))
-    : round.day !== null
-      ? t("history.round", { day: round.day })
-      : "—";
+  // La fecha de la ronda, no su número. En V3 el día on-chain son días desde 1970
+  // en UTC; en V2 manda el cierre guardado, que iba en hora de Bogotá.
+  const when =
+    round.source === "v3" && round.day !== null
+      ? new Intl.DateTimeFormat(locale, {
+          timeZone: "UTC",
+          day: "numeric",
+          month: "short",
+        }).format(new Date(round.day * 86_400_000))
+      : round.periodEnd
+        ? new Intl.DateTimeFormat(locale, {
+            timeZone: "America/Bogota",
+            day: "numeric",
+            month: "short",
+          }).format(new Date(round.periodEnd))
+        : round.day !== null
+          ? t("history.round", { day: round.day })
+          : "—";
 
   return (
     <li className="rounded-2xl border border-line bg-surface2 p-3.5 shadow-card">
@@ -353,20 +363,15 @@ function RoundCard({
         {prize.length > 0 ? prize.join(" + ") : "—"}
       </p>
 
-      {/* Rondas por sorteo: cuántas boletas había y cómo comprobarlo. */}
+      {/* Rondas por sorteo: cuántas boletas había y cómo salió la ganadora. */}
       {round.drawTickets != null && round.day !== null && (
-        <p className="mt-1.5 text-[0.65rem] text-muted">
-          {t("winners.draw", { count: round.drawTickets.toLocaleString(locale) })}
-          {" · "}
-          <a
-            href={`/api/draw?day=${round.day}&mode=${round.mode}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-brand-deep underline underline-offset-2"
-          >
-            {t("winners.draw_verify")}
-          </a>
-        </p>
+        <>
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <TicketIcon className="h-3 w-auto" />
+            {t("winners.draw", { count: round.drawTickets.toLocaleString(locale) })}
+          </p>
+          <DrawProof day={round.day} mode={round.mode} />
+        </>
       )}
 
       {round.txHash && (

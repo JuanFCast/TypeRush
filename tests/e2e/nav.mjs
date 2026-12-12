@@ -5,7 +5,11 @@ const out = [];
 // Página con el tutorial ya marcado como visto: se abre solo la primera vez y
 // taparía el lobby. Su apertura automática se prueba aparte, en nav.mjs.
 const newPage = async (ctx) => {
-  await ctx.addInitScript(() => localStorage.setItem("typerush.howto.v1", "1"));
+  await ctx.addInitScript(() => {
+    localStorage.setItem("typerush.howto.v1", "1");
+    localStorage.setItem("typerush.draw-explainer.v1", "1");
+    localStorage.setItem("typerush.navidad", "off");
+  });
   return ctx.newPage();
 };
 const check = (n, ok, d = "") => {
@@ -84,7 +88,17 @@ const run = async () => {
     await page.waitForTimeout(600);
     check("se puede cerrar", !(await dialog.count()));
 
-    // Segunda carga: ya no vuelve solo, pero sigue accesible desde el lobby.
+    // Segunda visita: el tutorial no vuelve; se abre, una vez, la explicación
+    // del sorteo en 3 pasos.
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForTimeout(1800);
+    const draw = page.getByRole("dialog", { name: "¿Cómo funciona el sorteo?" });
+    check("segunda visita: se explica el sorteo", await draw.isVisible());
+    await draw.getByRole("button", { name: "Siguiente" }).click();
+    await draw.getByRole("button", { name: "Siguiente" }).click();
+    await draw.getByRole("button", { name: /Entendido/i }).click();
+
+    // Tercera: ninguna ventana se abre sola, y todo sigue accesible.
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForTimeout(1800);
     check("no vuelve a abrirse solo", !(await page.locator('[role="dialog"]').count()));

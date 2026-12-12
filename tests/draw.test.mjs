@@ -17,6 +17,7 @@ import {
   MAX_TICKETS_PER_PLAY,
   nextTicketAt,
   pickWinner,
+  ticketHolders,
   ticketsForScore,
   ticketsOf,
   totalTickets,
@@ -159,4 +160,20 @@ test("boletas de una wallet: suma todas sus partidas, sin importar mayúsculas",
   assert.equal(ticketsOf(entries, W1), 3);
   assert.equal(ticketsOf(entries, W2.toUpperCase().replace("0X", "0x")), 3);
   assert.equal(ticketsOf(entries, "0x3333333333333333333333333333333333333333"), 0);
+});
+
+test("la lista del sorteo suma las partidas de cada quien, de más a menos", () => {
+  const entries = buildEntries([
+    { txHash: tx(1), wallet: W1, score: 100 },
+    { txHash: tx(2), wallet: W2, score: 5000 },
+    { txHash: tx(3), wallet: W1.toUpperCase().replace("0X", "0x"), score: 600 },
+    { txHash: tx(4), wallet: W2, score: 0 }, // sin puntos no hay boletas
+    { txHash: tx(5), wallet: W2, score: 10 },
+  ]);
+  const holders = ticketHolders(entries);
+  assert.deepEqual(holders, [
+    { wallet: W2, tickets: 4 },
+    { wallet: W1, tickets: 3 },
+  ]);
+  assert.equal(holders.reduce((n, h) => n + h.tickets, 0), totalTickets(entries));
 });

@@ -5,7 +5,7 @@ import { CELO_TRANSPORT } from "@/lib/chain";
 import { GAMEV3_ABI } from "@/lib/contractsV3";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { rankCandidates, type CandidateRow } from "@/lib/settleV3";
-import { walletVariants } from "@/lib/identity";
+import { loadPlayerNames } from "@/lib/playerNames";
 import { bestPerWallet, opaqueId, type RoundRankingEntry } from "@/lib/roundRanking";
 
 export const dynamic = "force-dynamic";
@@ -38,12 +38,6 @@ const MAX_ROWS = 200;
 
 function contractAddress(): `0x${string}` {
   return (process.env.GAMEV3_CONTRACT_ADDRESS ?? "").toLowerCase() as `0x${string}`;
-}
-
-/** `0x1234…abcd` ya no se usa como nombre: MiniPay no admite direcciones como
- * identidad primaria. Sin alias la UI muestra el label "Jugador". */
-function anonymousName(): string {
-  return "";
 }
 
 export async function POST(req: Request) {
@@ -103,54 +97,17 @@ export async function POST(req: Request) {
   // de arriba, que es esa misma.
   const ranked = rankCandidates(bestPerWallet(rows));
 
-  // --- Alias, de una sola consulta -----------------------------------------
-  const playerIds = [...new Set(ranked.map((r) => r.player_id).filter(Boolean))] as string[];
-  const wallets = [...new Set(ranked.map((r) => r.wallet.toLowerCase()))];
-
-  const namesByPlayerId = new Map<string, string>();
-  const namesByWallet = new Map<string, string>();
-
-  if (playerIds.length > 0) {
-    const { data: profiles } = await db
-      .from("player_profiles")
-      .select("player_id, player_name")
-      .in("player_id", playerIds);
-    for (const p of profiles ?? []) {
-      if (p.player_name) namesByPlayerId.set(String(p.player_id), String(p.player_name));
-    }
-  }
-  if (wallets.length > 0) {
-    // Para quien jugó con wallet y todavía no vinculó perfil por Privy.
-    //
-    // ⚠️ Se buscan las DOS formas de escribir cada dirección. `wallet_address`
-    // no está normalizada en la base —hay perfiles en minúsculas y otros con
-    // checksum EIP-55— y un `.in()` solo con minúsculas no encontraba los
-    // segundos: el ranking enseñaba `0x2e72…a5c4` en vez de "PipeMinipay".
-    const { data: byWallet } = await db
-      .from("player_profiles")
-      .select("wallet_address, player_name, updated_at")
-      .in("wallet_address", wallets.flatMap(walletVariants))
-      .order("updated_at", { ascending: false });
-    for (const p of byWallet ?? []) {
-      const w = String(p.wallet_address ?? "").toLowerCase();
-      // El primero gana: vienen ordenados por `updated_at` desc, y producción
-      // tiene una wallet con dos perfiles (residuo de pruebas).
-      if (w && p.player_name && !namesByWallet.has(w)) {
-        namesByWallet.set(w, String(p.player_name));
-      }
-    }
-  }
+  const nameOf = await loadPlayerNames(
+    db,
+    ranked.map((r) => ({ wallet: r.wallet, playerId: r.player_id })),
+  );
 
   const entries: RoundRankingEntry[] = ranked.map((row, index) => {
     const wallet = row.wallet.toLowerCase();
-    const name =
-      (row.player_id ? namesByPlayerId.get(row.player_id) : undefined) ??
-      namesByWallet.get(wallet) ??
-      anonymousName();
     return {
       rank: index + 1,
       playerId: opaqueId(wallet),
-      name,
+      name: nameOf(wallet, row.player_id),
       score: row.score,
       wpm: row.wpm,
       // `v3_results.accuracy` ya está en porcentaje.

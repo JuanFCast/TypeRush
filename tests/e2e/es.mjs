@@ -12,7 +12,11 @@ const body = async (p) => (await p.locator("body").innerText()).toLowerCase();
 // El tutorial se abre solo la primera vez y taparía el lobby: se marca como
 // visto ANTES de cargar. Su apertura automática se prueba aparte, en nav.mjs.
 const skipHowTo = (page) =>
-  page.addInitScript(() => localStorage.setItem("typerush.howto.v1", "1"));
+  page.addInitScript(() => {
+    localStorage.setItem("typerush.howto.v1", "1");
+    localStorage.setItem("typerush.draw-explainer.v1", "1");
+    localStorage.setItem("typerush.navidad", "off");
+  });
 
 const run = async () => {
   const browser = await chromium.launch();

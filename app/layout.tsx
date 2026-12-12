@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Sora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import SeasonSync from "@/components/season/SeasonSync";
+import SplashFiestas from "@/components/season/SplashFiestas";
 import { Providers } from "@/lib/providers";
+import { SEASON_INIT_SCRIPT, inChristmasWindow } from "@/lib/season";
 import { getServerLang, getServerT } from "@/lib/i18n/server";
 import {
   SITE_NAME,
@@ -90,6 +93,14 @@ export default async function RootLayout({
   // El idioma se resuelve en el SERVIDOR (cookie del jugador o el del
   // dispositivo), así que el HTML ya sale traducido y `lang` dice la verdad.
   const lang = await getServerLang();
+  const t = await getServerT();
+  // La entrada navideña solo viaja en el HTML cerca de la temporada (fecha del
+  // servidor, con un día de margen por las zonas horarias). El resto del año,
+  // ni un byte.
+  const now = new Date().getTime();
+  const splashNear =
+    inChristmasWindow(new Date(now - 86_400_000)) ||
+    inChristmasWindow(new Date(now + 86_400_000));
 
   return (
     <html
@@ -104,8 +115,16 @@ export default async function RootLayout({
       // imposible de ganar aunque no reventara.
       translate="no"
       className={`notranslate ${sora.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // `data-season` lo pone el script de abajo antes de hidratar.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Modo navidad: decidido antes de pintar, sin destello. */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
+        <SeasonSync />
+        {splashNear && <SplashFiestas greeting={t("season.greeting")} />}
         <Providers lang={lang}>{children}</Providers>
       </body>
     </html>

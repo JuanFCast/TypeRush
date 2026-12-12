@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { formatScore } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
+import { ticketsOfPlayer, type DrawTickets } from "@/hooks/useDrawTickets";
 import { useModeRanking } from "@/hooks/useModeRanking";
+import { TicketBadge } from "@/components/draw/DrawHolders";
 import type { ModeRankingEntry } from "@/lib/leaderboard";
 import type { ModeId } from "@/lib/passages";
 import { displayPlayerName } from "@/lib/displayName";
@@ -19,7 +21,14 @@ import { displayPlayerName } from "@/lib/displayName";
  * posición real: misma estructura que las demás, con la posición solo en la
  * insignia.
  */
-export default function LeaderboardPreview({ modeId }: { modeId: ModeId }) {
+export default function LeaderboardPreview({
+  modeId,
+  tickets,
+}: {
+  modeId: ModeId;
+  /** Boletas de la ronda: cada fila enseña las suyas. */
+  tickets: DrawTickets;
+}) {
   const { t, locale } = useI18n();
   const { state, data, retry } = useModeRanking(modeId);
 
@@ -77,6 +86,7 @@ export default function LeaderboardPreview({ modeId }: { modeId: ModeId }) {
             <Row
               key={entry.playerId}
               entry={entry}
+              tickets={ticketsOfPlayer(tickets, entry.playerId)}
               youLabel={t("ranking.you")}
               anonymousLabel={t("ranking.anonymous")}
               scoreLabel={t("ranking.col_score")}
@@ -87,6 +97,7 @@ export default function LeaderboardPreview({ modeId }: { modeId: ModeId }) {
           {meOutside && (
             <Row
               entry={meOutside}
+              tickets={ticketsOfPlayer(tickets, meOutside.playerId)}
               outside
               youLabel={t("ranking.you")}
               anonymousLabel={t("ranking.anonymous")}
@@ -113,6 +124,7 @@ export default function LeaderboardPreview({ modeId }: { modeId: ModeId }) {
 
 function Row({
   entry,
+  tickets,
   outside = false,
   youLabel,
   anonymousLabel,
@@ -121,6 +133,7 @@ function Row({
   locale,
 }: {
   entry: ModeRankingEntry;
+  tickets: number;
   /** Mi fila cuando quedé fuera del podio: se separa y se marca aparte. */
   outside?: boolean;
   youLabel: string;
@@ -154,13 +167,14 @@ function Row({
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-baseline gap-1.5">
+        <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-bold text-ink">{name}</span>
           {isMe && (
             <span className="shrink-0 text-[0.7rem] font-bold text-muted">
               {youLabel}
             </span>
           )}
+          <TicketBadge count={tickets} />
         </span>
         <span className="font-mono text-[0.7rem] tabular-nums text-muted">
           {entry.wpm} {wpmLabel}

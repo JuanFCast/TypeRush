@@ -129,6 +129,23 @@ export function ticketsOf(entries: TicketEntry[], wallet: string): number {
   return entries.reduce((n, e) => (e.wallet === w ? n + e.tickets : n), 0);
 }
 
+/**
+ * Quién tiene boletas y cuántas, de más a menos. Es la lista "En el sorteo de
+ * hoy": se enseña entera, también a quien pagó y sacó poco puntaje, porque esta
+ * lista —y no el ranking— es la que decide el pozo.
+ */
+export function ticketHolders(
+  entries: TicketEntry[],
+): { wallet: string; tickets: number }[] {
+  const byWallet = new Map<string, number>();
+  for (const e of entries) {
+    byWallet.set(e.wallet, (byWallet.get(e.wallet) ?? 0) + e.tickets);
+  }
+  return [...byWallet]
+    .map(([wallet, tickets]) => ({ wallet, tickets }))
+    .sort((a, b) => b.tickets - a.tickets || (a.wallet < b.wallet ? -1 : 1));
+}
+
 export function drawSeed(blockHash: Hex, modeKey: Hex): Hex {
   return keccak256(encodePacked(["bytes32", "bytes32"], [blockHash, modeKey]));
 }

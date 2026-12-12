@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import AppShell from "@/components/AppShell";
 import RoundRanking from "@/components/RoundRanking";
+import DrawHolders from "@/components/draw/DrawHolders";
+import PrizePanel from "@/components/draw/PrizePanel";
+import { useDrawTickets } from "@/hooks/useDrawTickets";
+import { isDrawRoundNow } from "@/lib/draw";
+import { useWalletSession } from "@/lib/walletSession";
 import { MODES, type ModeId } from "@/lib/passages";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -24,6 +29,9 @@ export default function FullRanking({
 }) {
   const { t, lang } = useI18n();
   const [mode, setMode] = useState<ModeId>(initialMode ?? lang);
+  const draw = isDrawRoundNow();
+  const wallet = useWalletSession();
+  const tickets = useDrawTickets(mode, wallet.address, draw);
 
   return (
     <AppShell>
@@ -32,7 +40,7 @@ export default function FullRanking({
           <h1 className="text-2xl font-extrabold tracking-tight">
             {t("ranking.live")}
           </h1>
-          <p className="mt-1 text-sm text-muted">{t("ranking.live_sub")}</p>
+          <p className="mt-1 text-sm text-muted">{t(draw ? "ranking.live_sub_draw" : "ranking.live_sub")}</p>
         </header>
 
         <div>
@@ -69,8 +77,19 @@ export default function FullRanking({
           </div>
         </div>
 
-        {/* Sin encabezado propio: el título de la página ya lo dice. */}
-        <RoundRanking key={mode} modeId={mode} limit={FULL_LIMIT} hideHeading />
+        <PrizePanel modeId={mode} draw={draw} tickets={tickets} />
+
+        {/* Primero quién entra al sorteo, que es lo que decide el premio;
+            debajo la clasificación por puntaje, que es de gloria. */}
+        {draw && <DrawHolders key={`draw-${mode}`} draw={tickets} />}
+
+        <RoundRanking
+          key={mode}
+          modeId={mode}
+          limit={FULL_LIMIT}
+          hideHeading={!draw}
+          tickets={tickets}
+        />
 
         <Link
           href="/"

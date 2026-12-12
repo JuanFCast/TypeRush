@@ -7,6 +7,7 @@ import { nextTicketAt, ticketsForScore } from "@/lib/draw";
 import { PAY_CURRENCIES, entryLabel } from "@/lib/gameV2";
 import { useI18n } from "@/lib/i18n/client";
 import type { ModeId } from "@/lib/passages";
+import { TicketIcon } from "./brand/icons";
 import StatBlock from "./StatBlock";
 
 // Tiempo que los botones quedan bloqueados al terminar, para no tocarlos por error.
@@ -138,6 +139,13 @@ export default function ResultScreen({
           className="mt-3 max-w-xs rounded-xl border border-brand bg-brand-soft px-3 py-2 text-center text-sm font-semibold text-brand-deep"
           aria-live="polite"
         >
+          {drawPlay === "paid" && ticketsForScore(result.score) > 0 && (
+            <span className="success-pop mb-1.5 flex justify-center">
+              {Array.from({ length: ticketsForScore(result.score) }, (_, i) => (
+                <TicketIcon key={i} className={`h-8 w-auto ${i > 0 ? "-ml-3" : ""}`} />
+              ))}
+            </span>
+          )}
           {drawPlay === "free"
             ? t("result.draw_free")
             : ticketsForScore(result.score) === 0

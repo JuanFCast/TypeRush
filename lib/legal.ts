@@ -95,7 +95,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         heading: "3. Modalidades, retos y ronda diaria",
         body: [
           "Hay dos modalidades según el idioma del texto que se teclea: español e inglés. Cada una lleva su propia clasificación y su propio premio, y son independientes del idioma en el que leas la app.",
-          "La ronda diaria abre y cierra a las 7:00 p. m., hora de Colombia. La ronda a la que pertenece cada carrera la decide el contrato, no el reloj de tu teléfono.",
+          "La ronda diaria abre y cierra a las 00:00 UTC; la app te muestra cuánto falta para el cierre. La ronda a la que pertenece cada carrera la decide el contrato, no el reloj de tu teléfono.",
         ],
       },
       {
@@ -111,7 +111,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       {
         heading: "5. El premio",
         body: [
-          "Desde la ronda que abre el 10 de diciembre de 2026 a las 7:00 p. m. (Colombia), el pozo completo de cada modalidad se sortea entre las partidas pagadas de esa ronda. Las carreras sin costo de entrada no participan del sorteo; cuentan solo para el ranking.",
+          "Desde la ronda que abre el 11 de diciembre de 2026 a las 00:00 UTC, el pozo completo de cada modalidad se sortea entre las partidas pagadas de esa ronda. Las carreras sin costo de entrada no participan del sorteo; cuentan solo para el ranking.",
           "Cada partida pagada que termine con más de 0 puntos da boletas: 1 por jugar y 1 más por cada 500 puntos, con un máximo de 3 por partida. No hay límite de partidas: cada una suma sus boletas. Los resultados de una ronda se aceptan hasta 12 minutos después del cierre.",
           "El número ganador sale del primer bloque de la red Celo producido 12 minutos después del cierre, cuando la lista de boletas ya está congelada: nadie, tampoco nosotros, lo conoce antes. Cualquiera puede rehacer el sorteo con la lista y el bloque publicados en typerush.fun/api/draw.",
           "Las rondas anteriores a esa fecha se decidieron por el puntaje más alto de cada modalidad.",
@@ -197,7 +197,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         heading: "3. Modes, challenges and the daily round",
         body: [
           "There are two modes, by the language of the text you type: Spanish and English. Each has its own ranking and its own prize, and both are independent of the language you read the app in.",
-          "The daily round opens and closes at 7:00 p.m., Colombia time. Which round a race belongs to is decided by the contract, never by your phone's clock.",
+          "The daily round opens and closes at 00:00 UTC; the app shows how much time is left. Which round a race belongs to is decided by the contract, never by your phone's clock.",
         ],
       },
       {
@@ -213,7 +213,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       {
         heading: "5. The prize",
         body: [
-          "Starting with the round that opens on December 10, 2026 at 7:00 p.m. (Colombia), each mode's entire pool is drawn among that round's paid races. Races with no entry fee do not take part in the draw; they count for the ranking only.",
+          "Starting with the round that opens on December 11, 2026 at 00:00 UTC, each mode's entire pool is drawn among that round's paid races. Races with no entry fee do not take part in the draw; they count for the ranking only.",
           "Every paid race that ends with more than 0 points earns tickets: 1 for playing and 1 more for every 500 points, up to 3 per race. There is no limit on races: each one adds its tickets. A round's results are accepted until 12 minutes after it closes.",
           "The winning number comes from the first Celo block produced 12 minutes after the close, once the ticket list is frozen: nobody, including us, knows it in advance. Anyone can redo the draw with the list and block published at typerush.fun/api/draw.",
           "Rounds before that date were decided by the highest score in each mode.",
@@ -297,6 +297,8 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
           "«typerush.best.v3.<reto>»: tu mejor puntaje en cada reto.",
           "«typerush.history.v1»: tus últimas partidas, para el historial de este aparato.",
           "«typerush.howto.v1»: si ya viste el tutorial, para no volver a abrirlo solo.",
+          "«typerush.draw-explainer.v1»: si ya viste cómo funciona el sorteo.",
+          "«typerush.navidad»: si encendiste o apagaste a mano el modo navidad. «typerush.splash» evita repetir el saludo navideño y se borra al cerrar la app.",
           "«typerush.sound.v1»: si tienes el sonido activado.",
           "«typerush.wallet.session.v1»: el testigo de sesión de tu billetera y su fecha de caducidad.",
           "Puedes borrar todo esto vaciando los datos del sitio en tu navegador. Perderás tu historial local y tus marcas; lo que esté en la cadena o en nuestros servidores no se borra con eso.",
@@ -384,6 +386,8 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
           "“typerush.best.v3.<challenge>”: your best score on each challenge.",
           "“typerush.history.v1”: your recent races, for this device's history.",
           "“typerush.howto.v1”: whether you have seen the tutorial, so it does not open again on its own.",
+          "“typerush.draw-explainer.v1”: whether you have seen how the draw works.",
+          "“typerush.navidad”: whether you turned Christmas mode on or off yourself. “typerush.splash” keeps the holiday greeting from repeating and is erased when you close the app.",
           "“typerush.sound.v1”: whether sound is on.",
           "“typerush.wallet.session.v1”: your wallet session token and its expiry.",
           "You can delete all of this by clearing site data in your browser. You will lose your local history and your personal bests; what is on-chain or on our servers is not deleted by that.",

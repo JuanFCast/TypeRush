@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import BottomNav from "./BottomNav";
 import BrandLockup from "./brand/BrandLockup";
 import SoundToggle from "./SoundToggle";
+import Snow from "./season/Snow";
 
 /**
  * Marco común de las tres secciones: cabecera con la MARCA CENTRADA, contenido
@@ -78,6 +79,8 @@ export default function AppShell({
         {children}
       </main>
 
+      {/* Solo en temporada, y nunca durante la carrera. */}
+      {chrome && <Snow />}
       {chrome && <BottomNav />}
     </div>
   );

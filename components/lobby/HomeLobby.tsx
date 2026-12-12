@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDrawTickets } from "@/hooks/useDrawTickets";
+import { isDrawRoundNow } from "@/lib/draw";
+import { DRAW_EXPLAINER_SEEN_KEY, HOWTO_SEEN_KEY } from "@/lib/drawExplainer";
+import { useWalletSession } from "@/lib/walletSession";
 import type { ChallengeId, ModeId } from "@/lib/passages";
 import DailyChallengeCard from "./DailyChallengeCard";
-import DrawAnnouncement from "./DrawAnnouncement";
 import HowToPlay from "./HowToPlay";
 import LeaderboardPreview from "./LeaderboardPreview";
 
-/** Marca de "ya vio el tutorial": el automático se abre una sola vez. */
-const SEEN_KEY = "typerush.howto.v1";
+const DrawExplainer = dynamic(() => import("@/components/draw/DrawExplainer"), {
+  ssr: false,
+});
 
 type Props = {
   modeId: ModeId;
@@ -26,14 +31,30 @@ type Props = {
  */
 export default function HomeLobby({ playCta, ...card }: Props) {
   const [howTo, setHowTo] = useState(false);
+  const [drawHow, setDrawHow] = useState(false);
+  // Desde la ronda 20798 el pozo se sortea entre las partidas pagadas.
+  const draw = isDrawRoundNow();
+  const wallet = useWalletSession();
+  const tickets = useDrawTickets(card.modeId, wallet.address, draw);
 
-  // Primera visita: el tutorial se abre solo. Se lee en un effect porque
-  // localStorage no existe en el servidor.
+  // Primera visita: el tutorial se abre solo. A quien ya lo había visto en otra
+  // visita se le abre, una vez, la explicación del sorteo: nunca las dos
+  // ventanas seguidas. Se lee en un effect porque
+  // localStorage no existe en el servidor, y UNA sola vez por visita: al correr
+  // dos veces, la segunda vería el tutorial recién marcado y abriría ambas.
+  const decided = useRef(false);
   useEffect(() => {
+    if (decided.current) return;
+    decided.current = true;
     try {
-      if (window.localStorage.getItem(SEEN_KEY)) return;
-      window.localStorage.setItem(SEEN_KEY, "1");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (window.localStorage.getItem(HOWTO_SEEN_KEY)) {
+        if (isDrawRoundNow() && !window.localStorage.getItem(DRAW_EXPLAINER_SEEN_KEY)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setDrawHow(true);
+        }
+        return;
+      }
+      window.localStorage.setItem(HOWTO_SEEN_KEY, "1");
       setHowTo(true);
     } catch {
       // Almacenamiento bloqueado (webview restringido): sin tutorial
@@ -43,16 +64,18 @@ export default function HomeLobby({ playCta, ...card }: Props) {
 
   return (
     <div className="screen-in flex flex-1 flex-col gap-4">
-      <DrawAnnouncement />
       <DailyChallengeCard
         {...card}
         playCta={playCta}
+        draw={draw}
+        tickets={tickets}
         onShowHowTo={() => setHowTo(true)}
       >
-        <LeaderboardPreview modeId={card.modeId} />
+        <LeaderboardPreview modeId={card.modeId} tickets={tickets} />
       </DailyChallengeCard>
 
       {howTo && <HowToPlay onClose={() => setHowTo(false)} />}
+      {drawHow && <DrawExplainer onClose={() => setDrawHow(false)} />}
     </div>
   );
 }

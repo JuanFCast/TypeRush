@@ -274,3 +274,284 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+/* Las boletas "tuyas" del ejemplo en la explicación del sorteo. */
+.draw-mine {
+  animation: draw-mine 1.6s ease-in-out infinite;
+}
+@keyframes draw-mine {
+  50% { transform: translateY(-3px) scale(1.12); }
+}
+
+/* ============================== Modo navidad ==============================
+   Lo enciende `<html data-season="navidad">` (lib/season.ts). Fuera de
+   temporada nada de esto se ve, cambia tamaños ni descarga imágenes. */
+
+/* La tecla del logo con su gorro. En ese dibujo la tecla ocupa menos para dejarle
+   sitio al gorro; la escala la devuelve a su tamaño sin mover el wordmark. */
+html[data-season="navidad"] img.brand-icon {
+  content: url("/brand/typerush-icon-navidad.webp");
+  transform: scale(1.2);
+  transform-origin: 50% 85%;
+}
+
+/* El gorro sobre el rayo: la pista de la carrera y el avatar de Perfil. Quieto,
+   para no distraer mientras se teclea. */
+html[data-season="navidad"] .xmas-hat::after {
+  content: "";
+  position: absolute;
+  top: -34%;
+  left: -14%;
+  width: 92%;
+  aspect-ratio: 622 / 396;
+  pointer-events: none;
+  background: url("/navidad/gorro.svg") no-repeat center / contain;
+  transform: rotate(-14deg);
+}
+html[data-season="navidad"] .xmas-track {
+  overflow: visible;
+}
+
+/* Luces colgadas del borde de arriba del premio (Jugar y ranking): un cable con
+   bombillos y detrás un resplandor que alterna entre dos parejas. Van en el
+   relleno de arriba, que crece para ellas: no tapan el monto ni el contador. */
+html[data-season="navidad"] .xmas-lights {
+  position: relative;
+  padding-top: 38px;
+}
+html[data-season="navidad"] .xmas-lights::before,
+html[data-season="navidad"] .xmas-lights::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  right: 14px;
+  height: 32px;
+  pointer-events: none;
+  background-repeat: round no-repeat;
+  background-size: 96px 32px;
+}
+html[data-season="navidad"] .xmas-lights::before {
+  background-image: url("/navidad/luces-brillo-a.svg");
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+html[data-season="navidad"] .xmas-lights::after {
+  background-image: url("/navidad/luces.svg");
+}
+@keyframes xmas-twinkle {
+  0%, 100% { background-image: url("/navidad/luces-brillo-a.svg"); }
+  50% { background-image: url("/navidad/luces-brillo-b.svg"); }
+}
+
+/* Ramita de acebo en la esquina de las tarjetas principales. */
+html[data-season="navidad"] .xmas-holly {
+  position: relative;
+}
+html[data-season="navidad"] .xmas-holly::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  right: 18px;
+  z-index: 3;
+  width: 58px;
+  height: 40px;
+  pointer-events: none;
+  background: url("/navidad/acebo.svg") no-repeat center / contain;
+  transform: rotate(8deg);
+}
+
+/* Nieve: delante del contenido, sin recibir toques y por debajo de la barra de
+   abajo, la cabecera y las ventanas. */
+.snow {
+  display: none;
+}
+html[data-season="navidad"] .snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flake {
+  position: absolute;
+  top: -24px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  /* Fondo claro y tarjetas blancas: el borde azulado la hace visible en ambos. */
+  box-shadow:
+    0 0 0 1px rgba(0, 120, 150, 0.35),
+    0 0 6px rgba(0, 120, 150, 0.3);
+  animation: snow-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+.flake-glyph {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: calc(var(--s) * 2.4);
+  line-height: 1;
+  color: #7cc9db;
+  text-shadow: 0 0 1px #fff, 0 0 5px rgba(0, 120, 150, 0.35);
+}
+/* El copo va por CSS y no como texto: no aparece en lo que lee un buscador.
+   U+FE0E: que tome el color y no salga de emoji. */
+.flake-glyph::before {
+  content: "\2744\FE0E";
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), 105vh, 0) rotate(300deg); }
+}
+
+/* ------- Entrada "¡Felices fiestas!" (components/season/SplashFiestas.tsx) ----
+   Dura SPLASH_MS = 3 s: la tecla cae y aterriza (0–0,7 s), le cae el gorro
+   (0,65–1,1 s) y el saludo se escribe mientras la tecla se hunde (1,1–2,2 s). */
+.splash-fiestas {
+  display: none;
+}
+html[data-splash] .splash-fiestas {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  overflow: hidden;
+  padding-inline: 1rem;
+  background: radial-gradient(circle at 50% 42%, #b5f5dc 0%, #35dda0 50%, #02b874 100%);
+  /* Capa encima de todo: el toque que la cierra no llega a la app. */
+  touch-action: none;
+}
+html[data-splash="out"] .splash-fiestas {
+  animation: sp-out 0.3s ease-in forwards;
+}
+@keyframes sp-out {
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+.sp-drop {
+  width: min(46vw, 200px);
+  margin-top: 3rem;
+  transform-origin: 50% 100%;
+  animation: sp-drop 0.7s cubic-bezier(0.3, 0, 0.4, 1) both;
+}
+/* Cae, se aplasta y se estira de vuelta: lo que da sensación de peso. */
+@keyframes sp-drop {
+  0% { transform: translateY(-90vh) rotate(-14deg) scale(0.94, 1.08); }
+  55% { transform: translateY(0) rotate(0deg) scale(1.16, 0.8); }
+  75% { transform: translateY(-7%) scale(0.95, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Una pulsación por letra, a la vez que se escribe. */
+.sp-press {
+  position: relative;
+  transform-origin: 50% 100%;
+  animation: sp-press 0.065s ease-in-out 1.1s var(--letters) alternate;
+}
+@keyframes sp-press {
+  to { transform: scale(1.03, 0.93); }
+}
+.sp-key {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.sp-hat {
+  position: absolute;
+  top: -31%;
+  left: -12%;
+  width: 84%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(-14deg);
+  animation: sp-hat 0.45s cubic-bezier(0.4, 0, 0.5, 1) 0.65s both;
+}
+@keyframes sp-hat {
+  0% { opacity: 0; transform: translateY(-60vh) rotate(10deg); }
+  10% { opacity: 1; }
+  65% { transform: translateY(0) rotate(-14deg) scale(1.08, 0.84); }
+  100% { transform: rotate(-14deg); }
+}
+.sp-pompom {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: sp-pompom 0.5s ease-in-out 1.05s 4 alternate;
+}
+@keyframes sp-pompom {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(22deg) translateY(6px); }
+}
+
+.sp-greet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.35em;
+  font-size: clamp(1.75rem, 8vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-base-dark);
+}
+.sp-word {
+  white-space: nowrap;
+}
+.sp-letter {
+  display: inline-block;
+  animation: sp-letter 0.12s ease-out calc(1.1s + var(--i) * 0.065s) both;
+}
+/* La sombra a la derecha es el cursor, que va saltando de letra en letra. */
+@keyframes sp-letter {
+  0% { opacity: 0; transform: translateY(0.2em) scale(0.8); }
+  50%, 99% { opacity: 1; transform: none; box-shadow: 3px 0 0 var(--color-base-dark); }
+  100% { box-shadow: none; }
+}
+.sp-caret {
+  width: 3px;
+  height: 1.1em;
+  margin-left: -0.2em;
+  border-radius: 2px;
+  background: var(--color-base-dark);
+  /* El cursor fijo del final, cuando ya no quedan letras. */
+  animation: sp-caret 0.7s steps(1, end) calc(1.1s + var(--letters) * 0.065s) infinite backwards;
+}
+
+@keyframes sp-caret {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  70% { opacity: 0; }
+}
+
+.sp-flake {
+  position: absolute;
+  top: -14px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+  animation: sp-snow 2.6s linear both;
+}
+@keyframes sp-snow {
+  to { transform: translate3d(14px, 105vh, 0); }
+}
+
+/* Movimiento reducido: sin nieve, y la entrada se ve quieta y completa. (Las
+   animaciones ya las anula la regla global; aquí, sus esperas.) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="navidad"] .snow,
+  .sp-flake {
+    display: none;
+  }
+  .splash-fiestas * {
+    animation: none !important;
+  }
+}

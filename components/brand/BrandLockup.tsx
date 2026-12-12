@@ -24,6 +24,10 @@ import Image from "next/image";
  */
 
 /**
+ * En el modo navidad el CSS cambia este mismo `<img>` (`.brand-icon`, con
+ * `content: url()`) por la tecla con gorro de Papá Noel: fuera de temporada esa
+ * imagen ni se descarga.
+ *
  * Icono y texto crecen JUNTOS y de forma fluida, no por saltos de breakpoint.
  *
  * `sm` es la cabecera: ~32 px de icono en el móvil más estrecho y 38 px en
@@ -61,7 +65,7 @@ export default function BrandLockup({
         width={96}
         height={96}
         priority
-        className="shrink-0 object-contain"
+        className="brand-icon shrink-0 object-contain"
         style={{ width: icon, height: icon }}
       />
       <span

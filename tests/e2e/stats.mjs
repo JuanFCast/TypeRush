@@ -20,7 +20,11 @@ const body = async (p) => (await p.locator("body").innerText()).toLowerCase();
 
 // El tutorial se abre solo en la primera visita y taparía cualquier clic.
 const newPage = async (ctx) => {
-  await ctx.addInitScript(() => localStorage.setItem("typerush.howto.v1", "1"));
+  await ctx.addInitScript(() => {
+    localStorage.setItem("typerush.howto.v1", "1");
+    localStorage.setItem("typerush.draw-explainer.v1", "1");
+    localStorage.setItem("typerush.navidad", "off");
+  });
   return ctx.newPage();
 };
 

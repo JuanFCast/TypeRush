@@ -60,6 +60,8 @@ app/
   terminos/page.tsx · privacidad/page.tsx — ToS + Privacy (server, es/en, no client JS)
 components/
   lobby/HomeLobby · DailyChallengeCard · LeaderboardPreview · HowToPlay
+  draw/PrizePanel · DrawExplainer · DrawHolders · DrawProof — the pot and its draw, explained
+  season/SplashFiestas · Snow · SeasonToggle · SeasonSync — Christmas mode
                  — Jugar: ONE daily-challenge card (prize, mode, challenge, PlayV3Button, top 3)
   brand/BrandLockup · TypeRushBolt · icons — logo, wordmark and the SVG icon set
   CountdownScreen · RaceScreen · TypeField · Track · StatBlock — the race
@@ -629,14 +631,37 @@ pays any wallet with `played[day][mode]`; only the robot's choice of winner chan
 - ✅ `supabase/v3_draw.sql` was run in production on 2026-12-10 (columns added, pg_cron moved to
   00:13 / 00:17 UTC, verified with `select jobname, schedule from cron.job`).
 - Validated against mainnet on day 20796 (dry): first block ≥ 00:12:00 found exactly, ~4 s.
-- **What the player sees (nerdos.fun's ambient UI, 2026-12-10):** a one-time `DrawAnnouncement`
-  ("New: the pot is now a daily draw", dismiss key `typerush.draw-announce.v1`, self-expires
-  2026-12-31) for the ~720 launch players who learnt "#1 takes it all"; a live counter in the prize
-  block — "🎟 N tickets today · M yours", or "the first paid race could take the whole pot" — from
-  `GET /api/draw/today?mode=&address=` (same `loadDrawRows` + `buildEntries` as the robot; a failed
-  read shows nothing, never 0); and on the result screen "Reach X points for an extra ticket"
-  (`nextTicketAt`) or, after a free race, how many tickets it would have earned paid.
-  Not built yet: the ticket-holders list with odds, and a human-readable version of `/api/draw`.
+- **What the player sees** was rebuilt on 2026-12-11 — see "Draw explained like Avíspate" below.
+
+### Draw explained like Avíspate + Christmas mode (2026-12-11)
+
+Juan rejected the one-banner explanation (`DrawAnnouncement`, deleted) and asked for Avíspate's
+structure. Presentation only: no draw rule, contract, payment or database change.
+
+- **`components/draw/DrawExplainer.tsx`** — "How does the draw work?" in 3 steps (tickets by score ·
+  free vs paid · one ticket takes the pot, 3-of-30 example). Opened from the prize panel; opens by
+  itself ONCE (`typerush.draw-explainer.v1`) for anyone who saw the tutorial on an earlier visit, never
+  stacked on it. Numbers come from `lib/draw.ts`; the 25/33 WPM hints (`lib/drawExplainer.ts`) were
+  checked against real races (91 % at 25 WPM reach 500 points, 86 % at 33 WPM reach 1 000).
+- **`PrizePanel`** is the prize block of BOTH Jugar and `/ranking`. `/ranking` also shows
+  **`DrawHolders`** ("In today's draw": name, tickets, % chance) and every ranking row carries its
+  `TicketBadge`. Data: `/api/draw/today` now returns `holders` (alias + the same `opaqueId` as
+  `/api/ranking/round`, never a wallet). Names come from `lib/playerNames.ts`, shared by the three routes.
+- **`DrawProof`** replaces the raw-JSON "Verify" link in Historial; `/api/draw` entries gained `name`.
+- **Tickets are drawn with `TicketIcon`**, never the 🎟 emoji (a black line on some phones).
+- ⚠️ **No closing hour and no country in player-facing copy** — players are worldwide, so only the
+  countdown is shown (Juan, 2026-12-11). Legal/methodology text says 00:00 UTC.
+  `tests/copy-global.test.mjs` fails if "Colombia" or "7 p.m." comes back.
+- ⚠️ **Dialogs go through `createPortal(…, document.body)`.** `.screen-in` animates `transform` with
+  fill `both`, which traps `position: fixed` children: they rendered behind the header and bottom bar.
+- **Christmas mode** (`lib/season.ts`, modelled on Avíspate's): Dec 1 – Jan 10 by the PHONE's date, off
+  by itself after. A `<head>` script sets `<html data-season="navidad">` before paint and everything
+  else is CSS at the end of `globals.css`: key logo with Santa hat (`content: url()`), hat on the race
+  bolt and Perfil avatar, lights on the prize, holly on cards, snow (mounted by `AppShell` only with
+  `chrome`, so never during a race). Toggle in Perfil (`SeasonToggle`), `?navidad=1|0` forces it.
+- **Intro** (`SplashFiestas`, server component, zero JS, once per session, 3 s, tap to skip): the logo
+  key drops, the hat lands on it, and "Happy holidays!" is TYPED while the key is pressed. The hat is
+  Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers the clicks.
 
 ### English first (2026-12-10)
 

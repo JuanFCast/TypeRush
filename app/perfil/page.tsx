@@ -11,6 +11,7 @@ import ProfileActivity, { type RecentRace } from "@/components/profile/ProfileAc
 import ProfileStatsLink from "@/components/profile/ProfileStatsLink";
 import ProfileWalletBalances from "@/components/profile/ProfileWalletBalances";
 import ProfilePreferences from "@/components/profile/ProfilePreferences";
+import SeasonToggle from "@/components/season/SeasonToggle";
 import ProfileAbout from "@/components/profile/ProfileAbout";
 import ProfileLegal from "@/components/profile/ProfileLegal";
 import ProfileSession from "@/components/profile/ProfileSession";
@@ -128,6 +129,7 @@ export default function PerfilPage() {
               cambiar el idioma una vez que la pastilla del header desapareció
               del resto de la app. */}
           <ProfilePreferences />
+          <SeasonToggle />
           {/* Legal y soporte también sin sesión: quien todavía está decidiendo
               si conecta billetera es justo quien necesita poder leer las
               condiciones antes. */}
@@ -168,6 +170,7 @@ export default function PerfilPage() {
         <ProfileStatsLink />
         <ProfileWalletBalances />
         <ProfilePreferences />
+        <SeasonToggle />
         <ProfileAbout />
 
         <ProfileLegal />

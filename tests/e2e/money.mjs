@@ -5,7 +5,11 @@ const out = [];
 // Página con el tutorial ya marcado como visto: se abre solo la primera vez y
 // taparía el lobby. Su apertura automática se prueba aparte, en nav.mjs.
 const newPage = async (ctx) => {
-  await ctx.addInitScript(() => localStorage.setItem("typerush.howto.v1", "1"));
+  await ctx.addInitScript(() => {
+    localStorage.setItem("typerush.howto.v1", "1");
+    localStorage.setItem("typerush.draw-explainer.v1", "1");
+    localStorage.setItem("typerush.navidad", "off");
+  });
   return ctx.newPage();
 };
 const check = (n, ok, d = "") => {

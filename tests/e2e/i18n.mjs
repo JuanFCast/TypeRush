@@ -58,9 +58,11 @@ async function newPage(browser, { locale, minipay = false, blockCookies = false 
   if (blockCookies) await page.addInitScript(BLOCK_COOKIES);
   // El tutorial se abre solo la primera vez y taparía el lobby: se marca como
   // visto antes de cargar. Su apertura automática se prueba en nav.mjs.
-  await page.addInitScript(() =>
-    localStorage.setItem("typerush.howto.v1", "1"),
-  );
+  await page.addInitScript(() => {
+    localStorage.setItem("typerush.howto.v1", "1");
+    localStorage.setItem("typerush.draw-explainer.v1", "1");
+    localStorage.setItem("typerush.navidad", "off");
+  });
   page.on("pageerror", (e) => check("sin errores de página", false, e.message.split("\n")[0]));
   return { ctx, page };
 }
