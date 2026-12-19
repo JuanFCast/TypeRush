@@ -669,6 +669,11 @@ structure. Presentation only: no draw rule, contract, payment or database change
   design". It now CONTINUES MiniPay's own loading screen: same background (`#f3f2ef`) and our icon on
   the same light tile, same size and place MiniPay leaves it (measured on a real capture: 19.6 % of the
   width, dead centre). The hat drops onto it, the key dips, and "Happy holidays!" is typed small below.
+  ⚠️ **It waits for `load`.** MiniPay covers the app with its own loader until the page finishes
+  loading; on Juan's phone (video, 2026-12-18) the whole animation ran hidden behind it and the intro
+  appeared already finished and left. Now `data-splash="1"` shows it STILL (animations paused = just
+  the icon, like MiniPay's loader), `"run"` starts them 250 ms after `load` (6 s cap), `"out"` closes
+  it `SPLASH_MS` later. `tests/season.test.mjs` pins that order.
   The hat is Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers
   the clicks.
 

@@ -19,6 +19,14 @@ export const SEASON_EVENT = "typerush-season";
 export const SPLASH_KEY = "typerush.splash";
 /** Lo que dura la entrada (components/season/SplashFiestas.tsx), con su salida. */
 export const SPLASH_MS = 2200;
+/**
+ * La animación arranca este tiempo DESPUÉS del evento `load`: lo que tarda
+ * MiniPay en quitar su propia pantalla de carga, que tapa la app hasta que la
+ * página termina de cargar.
+ */
+export const SPLASH_START_AFTER_LOAD_MS = 250;
+/** Tope: si `load` no llega (algún recurso colgado), arranca igual a los 6 s. */
+export const SPLASH_START_CAP_MS = 6000;
 
 /** Del 1-dic al 10-ene, ambos incluidos (getMonth: 11 = diciembre). */
 export function inChristmasWindow(d: Date = new Date()): boolean {
@@ -29,11 +37,16 @@ export function inChristmasWindow(d: Date = new Date()): boolean {
  * La misma regla que `isChristmas()`, en una línea para el `<head>`. Si cambias
  * una, cambia la otra (`tests/season.test.mjs` las compara).
  *
- * Además enciende la entrada (`data-splash`) UNA vez por sesión. Se apaga a los
- * SPLASH_MS —contados desde el primer cuadro con la página ya armada, para que
- * un celular lento no la corte a medias— o al primer toque. En los dos casos
- * pasa por `data-splash="out"`, 300 ms en los que la capa sigue tapando: así
- * ese toque no cae en un botón de la app.
+ * Además enciende la entrada UNA vez por sesión, en tres tiempos:
+ *   · `data-splash="1"`: se ve, QUIETA (el icono, igual que en la carga de
+ *     MiniPay). Las animaciones esperan pausadas.
+ *   · `data-splash="run"`: al terminar de cargar la página (+250 ms), corren.
+ *     ⚠️ No antes: MiniPay tapa la app con su pantalla de carga hasta el `load`,
+ *     y en el teléfono de Juan (video del 2026-12-18) el gorro caía y el saludo
+ *     se escribía ESCONDIDOS detrás; al quitarse MiniPay ya estaba todo hecho y
+ *     la entrada se iba. Tope de 6 s por si `load` no llega.
+ *   · `data-splash="out"`: a los SPLASH_MS de arrancar, o al primer toque; 300 ms
+ *     en los que la capa sigue tapando, para que ese toque no caiga en un botón.
  */
 export const SEASON_INIT_SCRIPT =
   `try{var r=document.documentElement,q=new URLSearchParams(location.search).get('navidad');` +
@@ -43,9 +56,11 @@ export const SEASON_INIT_SCRIPT =
   `w=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=10);` +
   `if(p==='on'||(p!=='off'&&w)){r.dataset.season='navidad';` +
   `if(!sessionStorage.getItem('${SPLASH_KEY}')){sessionStorage.setItem('${SPLASH_KEY}','1');r.dataset.splash='1';` +
-  `var e=function(){if(r.dataset.splash==='1'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
-  `var s=function(){requestAnimationFrame(function(){setTimeout(e,${SPLASH_MS - 300})})};` +
-  `document.readyState==='loading'?addEventListener('DOMContentLoaded',s):s();` +
+  `var e=function(){var v=r.dataset.splash;if(v==='1'||v==='run'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
+  `var g=function(){if(r.dataset.splash==='1'){r.dataset.splash='run';setTimeout(e,${SPLASH_MS - 300})}};` +
+  `var s=function(){setTimeout(g,${SPLASH_START_AFTER_LOAD_MS})};` +
+  `document.readyState==='complete'?s():addEventListener('load',s);` +
+  `setTimeout(g,${SPLASH_START_CAP_MS});` +
   `addEventListener('pointerdown',e,{capture:true,once:true})}}}catch(x){}`;
 
 function readPref(): string | null {

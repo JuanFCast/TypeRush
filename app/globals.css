@@ -466,6 +466,8 @@ html[data-season="navidad"] .snow {
    que MiniPay lo deja (medido en una captura real: 19,6 % del ancho, centrado).
    Así el corte no se nota: al icono le cae el gorro (0,15–0,6 s), la tecla se
    hunde al recibirlo y el saludo se escribe debajo, pequeño (0,7–1,5 s).
+   Los tiempos cuentan desde que la página terminó de cargar, no desde que se
+   pinta: antes, MiniPay la tapa (ver lib/season.ts).
    Dura SPLASH_MS = 2,2 s con la salida (lib/season.ts): el saludo queda
    completo unos 0,4 s antes de irse. */
 .splash-fiestas {
@@ -482,6 +484,13 @@ html[data-splash] .splash-fiestas {
   background: #f3f2ef;
   /* Capa encima de todo: el toque que la cierra no llega a la app. */
   touch-action: none;
+}
+/* Quieta hasta que la página termina de cargar (`data-splash="run"`, ver
+   lib/season.ts): MiniPay tapa la app hasta entonces, y la animación corría
+   escondida detrás. Pausada en su primer cuadro = solo el icono, igual que la
+   pantalla de carga de MiniPay, así el paso no se nota. */
+html[data-splash="1"] .splash-fiestas * {
+  animation-play-state: paused;
 }
 html[data-splash="out"] .splash-fiestas {
   animation: sp-out 0.3s ease-in forwards;
