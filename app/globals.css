@@ -464,12 +464,20 @@ html[data-season="navidad"] .snow {
    ancho, a Juan le pareció enorme y sin diseño). Ahora CONTINÚA la pantalla de
    carga de MiniPay: mismo fondo, y nuestro icono en el MISMO sitio y tamaño en
    que MiniPay lo deja (medido en una captura real: 19,6 % del ancho, centrado).
-   Así el corte no se nota: al icono le cae el gorro (0,15–0,6 s), la tecla se
-   hunde al recibirlo y el saludo se escribe debajo, pequeño (0,7–1,5 s).
-   Los tiempos cuentan desde que la página terminó de cargar, no desde que se
-   pinta: antes, MiniPay la tapa (ver lib/season.ts).
-   Dura SPLASH_MS = 2,2 s con la salida (lib/season.ts): el saludo queda
-   completo unos 0,4 s antes de irse. */
+   Así el corte no se nota: al icono le cae el gorro (0,1–0,85 s), la tecla se
+   hunde al recibirlo y el saludo se escribe debajo, pequeño (0,95–1,7 s).
+
+   ⚠️ Dos lecciones de los videos del teléfono de Juan (iPhone, MiniPay):
+   1. MiniPay tapa la app con su pantalla de carga hasta el `load`. Los tiempos
+      cuentan desde `data-splash="run"` (lib/season.ts), no desde que se pinta.
+   2. NADA se pausa y se reanuda. Una versión congelaba las animaciones con
+      `animation-play-state: paused` mientras cargaba: al reanudar, Safari a
+      veces animaba la opacidad del gorro pero no su caída (aparecía ya puesto).
+      Ahora, mientras `data-splash="1"`, el gorro y el saludo NO tienen
+      animación —están ocultos y quietos— y la reciben recién en "run", así
+      empiezan de cero, como la nieve, que siempre se movió bien.
+   Dura SPLASH_MS (lib/season.ts) desde "run": el saludo queda completo unos
+   0,5 s antes de irse. */
 .splash-fiestas {
   display: none;
   --sp-tile: clamp(64px, 19.6vw, 96px);
@@ -484,13 +492,6 @@ html[data-splash] .splash-fiestas {
   background: #f3f2ef;
   /* Capa encima de todo: el toque que la cierra no llega a la app. */
   touch-action: none;
-}
-/* Quieta hasta que la página termina de cargar (`data-splash="run"`, ver
-   lib/season.ts): MiniPay tapa la app hasta entonces, y la animación corría
-   escondida detrás. Pausada en su primer cuadro = solo el icono, igual que la
-   pantalla de carga de MiniPay, así el paso no se nota. */
-html[data-splash="1"] .splash-fiestas * {
-  animation-play-state: paused;
 }
 html[data-splash="out"] .splash-fiestas {
   animation: sp-out 0.3s ease-in forwards;
@@ -517,7 +518,6 @@ html[data-splash="out"] .splash-fiestas {
   width: 64%;
   height: 64%;
   transform-origin: 50% 100%;
-  animation: sp-press 0.24s ease-out 0.55s both;
 }
 /* La tecla se hunde al recibir el gorro: lo que da sensación de peso. */
 @keyframes sp-press {
@@ -526,16 +526,16 @@ html[data-splash="out"] .splash-fiestas {
 }
 
 /* La caja que CAE (un <span>, ver el aviso en SplashFiestas.tsx: Safari de
-   iPhone no mueve un <svg> raíz animado) y, dentro, el dibujo. */
+   iPhone no mueve un <svg> raíz animado) y, dentro, el dibujo. Antes de
+   "run": oculta y quieta. */
 .sp-hat {
   position: absolute;
   top: -2%;
   left: 10%;
   display: block;
   width: 54%;
+  opacity: 0;
   transform: rotate(-14deg);
-  animation: sp-hat 0.5s cubic-bezier(0.4, 0, 0.5, 1) 0.15s both;
-  will-change: transform, opacity;
 }
 .sp-hat-art {
   display: block;
@@ -543,16 +543,26 @@ html[data-splash="out"] .splash-fiestas {
   height: auto;
   overflow: visible;
 }
+/* Cae acelerando (gravedad), se aplasta al tocar la tecla y rebota un poco.
+   En px y translate3d: lo más simple de mover para cualquier navegador. */
 @keyframes sp-hat {
-  0% { opacity: 0; transform: translateY(-45vh) rotate(10deg); }
-  10% { opacity: 1; }
-  70% { transform: translateY(0) rotate(-14deg) scale(1.08, 0.84); }
-  100% { transform: rotate(-14deg); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -240px, 0) rotate(8deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+  }
+  8% { opacity: 1; }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-14deg) scale(1.1, 0.82);
+    animation-timing-function: ease-out;
+  }
+  84% { opacity: 1; transform: translate3d(0, -5px, 0) rotate(-14deg) scale(0.97, 1.04); }
+  100% { opacity: 1; transform: rotate(-14deg); }
 }
 .sp-pompom {
   transform-box: fill-box;
   transform-origin: 0% 0%;
-  animation: sp-pompom 0.4s ease-in-out 0.55s 4 alternate;
 }
 @keyframes sp-pompom {
   from { transform: rotate(0deg); }
@@ -581,13 +591,13 @@ html[data-splash="out"] .splash-fiestas {
 }
 .sp-letter {
   display: inline-block;
-  animation: sp-letter 0.1s ease-out calc(0.7s + var(--i) * 0.045s) both;
+  opacity: 0;
 }
 /* La sombra a la derecha es el cursor, que va saltando de letra en letra. */
 @keyframes sp-letter {
   0% { opacity: 0; transform: translateY(0.2em); }
   50%, 99% { opacity: 1; transform: none; box-shadow: 2px 0 0 var(--color-base-dark); }
-  100% { box-shadow: none; }
+  100% { opacity: 1; transform: none; box-shadow: none; }
 }
 .sp-caret {
   width: 2px;
@@ -595,8 +605,7 @@ html[data-splash="out"] .splash-fiestas {
   margin-left: -0.2em;
   border-radius: 2px;
   background: var(--color-base-dark);
-  /* El cursor fijo del final, cuando ya no quedan letras. */
-  animation: sp-caret 0.6s steps(1, end) calc(0.7s + var(--letters) * 0.045s) infinite backwards;
+  opacity: 0;
 }
 @keyframes sp-caret {
   0% { opacity: 0; }
@@ -604,21 +613,42 @@ html[data-splash="out"] .splash-fiestas {
   70% { opacity: 0; }
 }
 
-/* Nieve muy suave: puntos del verde grisáceo de la paleta, no blancos. */
+/* Nieve muy suave: puntos del verde grisáceo de la paleta, no blancos. Antes
+   de "run" esperan arriba, fuera de la pantalla. */
 .sp-flake {
   position: absolute;
   top: -10px;
   border-radius: 50%;
   background: var(--color-faint);
   opacity: 0.55;
-  animation: sp-snow 2.2s linear both;
 }
 @keyframes sp-snow {
   to { transform: translate3d(12px, 105vh, 0); }
 }
 
-/* Movimiento reducido: sin nieve, y la entrada se ve quieta y completa. (Las
-   animaciones ya las anula la regla global; aquí, sus esperas.) */
+/* Las animaciones existen SOLO desde "run" (y siguen durante "out"): así
+   empiezan de cero en el momento en que se ven. */
+html:is([data-splash="run"], [data-splash="out"]) .sp-hat {
+  animation: sp-hat 0.75s linear 0.1s both;
+}
+html:is([data-splash="run"], [data-splash="out"]) .sp-key {
+  animation: sp-press 0.24s ease-out 0.62s both;
+}
+html:is([data-splash="run"], [data-splash="out"]) .sp-pompom {
+  animation: sp-pompom 0.4s ease-in-out 0.62s 4 alternate;
+}
+html:is([data-splash="run"], [data-splash="out"]) .sp-letter {
+  animation: sp-letter 0.1s ease-out calc(0.95s + var(--i) * 0.045s) both;
+}
+html:is([data-splash="run"], [data-splash="out"]) .sp-caret {
+  /* El cursor fijo del final, cuando ya no quedan letras. */
+  animation: sp-caret 0.6s steps(1, end) calc(0.95s + var(--letters) * 0.045s) infinite backwards;
+}
+html:is([data-splash="run"], [data-splash="out"]) .sp-flake {
+  animation: sp-snow 2.4s linear both;
+}
+
+/* Movimiento reducido: sin nieve, y la entrada se ve quieta y completa. */
 @media (prefers-reduced-motion: reduce) {
   html[data-season="navidad"] .snow,
   .sp-flake {
@@ -626,5 +656,9 @@ html[data-splash="out"] .splash-fiestas {
   }
   .splash-fiestas * {
     animation: none !important;
+  }
+  .sp-hat,
+  .sp-letter {
+    opacity: 1;
   }
 }

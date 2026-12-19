@@ -18,7 +18,7 @@ export const SEASON_EVENT = "typerush-season";
 /** sessionStorage: la entrada "¡Felices fiestas!" ya se vio en esta sesión. */
 export const SPLASH_KEY = "typerush.splash";
 /** Lo que dura la entrada (components/season/SplashFiestas.tsx), con su salida. */
-export const SPLASH_MS = 2200;
+export const SPLASH_MS = 2500;
 /**
  * La animación arranca este tiempo DESPUÉS del evento `load`: lo que tarda
  * MiniPay en quitar su propia pantalla de carga, que tapa la app hasta que la
@@ -39,7 +39,9 @@ export function inChristmasWindow(d: Date = new Date()): boolean {
  *
  * Además enciende la entrada UNA vez por sesión, en tres tiempos:
  *   · `data-splash="1"`: se ve, QUIETA (el icono, igual que en la carga de
- *     MiniPay). Las animaciones esperan pausadas.
+ *     MiniPay). El gorro y el saludo, ocultos y SIN animación: no se pausan
+ *     y reanudan, porque al reanudar Safari de iPhone a veces se saltaba la
+ *     caída del gorro (globals.css lo explica).
  *   · `data-splash="run"`: al terminar de cargar la página (+250 ms), corren.
  *     ⚠️ No antes: MiniPay tapa la app con su pantalla de carga hasta el `load`,
  *     y en el teléfono de Juan (video del 2026-12-18) el gorro caía y el saludo
