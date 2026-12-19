@@ -9,6 +9,7 @@ import {
   SPLASH_MS,
   SPLASH_START_AFTER_LOAD_MS,
   SPLASH_START_CAP_MS,
+  SPLASH_START_MIN_MS,
   inChristmasWindow,
 } from "../lib/season.ts";
 
@@ -37,12 +38,12 @@ function runHead({ date, pref = null, query = "", seen = false }) {
   }
   new Function(
     "document", "location", "localStorage", "sessionStorage", "Date",
-    "addEventListener", "requestAnimationFrame", "setTimeout",
+    "addEventListener", "requestAnimationFrame", "setTimeout", "performance",
     SEASON_INIT_SCRIPT,
   )(
     { documentElement: root, readyState: "loading" },
     { search: query }, localStorage, sessionStorage, FakeDate,
-    () => {}, () => {}, () => {},
+    () => {}, () => {}, () => {}, { now: () => 0 },
   );
   return { ...root.dataset, saved: localStorage.getItem(SEASON_KEY) };
 }
@@ -70,13 +71,14 @@ test("la entrada sale una sola vez por sesión", () => {
   assert.equal(runHead({ date: DAYS[2][0], seen: true }).splash, undefined);
 });
 
-// Video del teléfono de Juan (2026-12-18): MiniPay tapa la app con su pantalla de
-// carga hasta que la página termina de cargar, y la animación corría escondida
-// detrás. Ahora espera al `load`.
-test("la animación de la entrada no arranca hasta que la página terminó de cargar", () => {
+// Videos del iPhone de Juan (2026-12-18): MiniPay tapa la app con su pantalla de
+// carga ~1,7 s desde que se abre, aunque la página ya haya cargado. Con solo
+// esperar al `load`, el gorro caía escondido detrás.
+function runTimeline({ loadAt }) {
   const root = { dataset: {} };
   const listeners = {};
   const timers = [];
+  let now = 0;
   const store = () => {
     const m = new Map();
     return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
@@ -88,34 +90,56 @@ test("la animación de la entrada no arranca hasta que la página terminó de ca
   }
   new Function(
     "document", "location", "localStorage", "sessionStorage", "Date",
-    "addEventListener", "requestAnimationFrame", "setTimeout",
+    "addEventListener", "requestAnimationFrame", "setTimeout", "performance",
     SEASON_INIT_SCRIPT,
   )(
     { documentElement: root, readyState: "interactive" },
     { search: "" }, store(), store(), FakeDate,
     (type, fn) => { listeners[type] = fn; },
     () => {},
-    (fn, ms) => timers.push({ fn, ms }),
+    (fn, ms) => timers.push({ fn, at: now + ms }),
+    { now: () => now },
   );
-  // Antes del load: se ve, pero quieta.
-  assert.equal(root.dataset.splash, "1");
-  assert.equal(typeof listeners.load, "function");
-  // El tope corre desde ya; los demás temporizadores aún no existen.
-  assert.deepEqual(timers.map((t) => t.ms), [SPLASH_START_CAP_MS]);
+  /** Avanza el reloj hasta `t`, disparando lo que toque; devuelve el estado. */
+  const until = (t) => {
+    for (;;) {
+      const due = timers
+        .filter((x) => !x.done && x.at <= t)
+        .sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      now = due.at;
+      due.done = true;
+      due.fn();
+    }
+    now = t;
+    return root.dataset.splash;
+  };
+  const load = () => {
+    until(loadAt);
+    listeners.load();
+  };
+  return { root, until, load };
+}
 
-  listeners.load();
-  const start = timers.find((t) => t.ms === SPLASH_START_AFTER_LOAD_MS);
-  assert.ok(start, "arranca un poco después del load");
-  start.fn();
-  assert.equal(root.dataset.splash, "run");
+test("la entrada no se anima mientras MiniPay tapa la app, aunque la página ya cargó", () => {
+  const r = runTimeline({ loadAt: 600 });
+  assert.equal(r.root.dataset.splash, "1"); // se ve, quieta
+  r.load();
+  assert.equal(r.until(SPLASH_START_MIN_MS - 1), "1", "a los 1,999 s sigue quieta");
+  assert.equal(r.until(SPLASH_START_MIN_MS), "run", "a los 2 s arranca");
+  assert.equal(r.until(SPLASH_START_MIN_MS + SPLASH_MS - 300), "out");
+});
 
-  // Si el tope llega después, no la reinicia.
-  timers[0].fn();
-  assert.equal(root.dataset.splash, "run");
+test("si la página carga tarde, arranca poco después del load", () => {
+  const r = runTimeline({ loadAt: 3000 });
+  assert.equal(r.until(2999), "1", "sin load no arranca aunque pasen los 2 s");
+  r.load();
+  assert.equal(r.until(3000 + SPLASH_START_AFTER_LOAD_MS - 1), "1");
+  assert.equal(r.until(3000 + SPLASH_START_AFTER_LOAD_MS), "run");
+});
 
-  // Y se va a los SPLASH_MS de haber arrancado.
-  const end = timers.find((t) => t.ms === SPLASH_MS - 300);
-  assert.ok(end);
-  end.fn();
-  assert.equal(root.dataset.splash, "out");
+test("si el load nunca llega, arranca igual al tope", () => {
+  const r = runTimeline({ loadAt: Infinity });
+  assert.equal(r.until(SPLASH_START_CAP_MS - 1), "1");
+  assert.equal(r.until(SPLASH_START_CAP_MS), "run");
 });

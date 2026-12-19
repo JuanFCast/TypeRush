@@ -19,14 +19,18 @@ export const SEASON_EVENT = "typerush-season";
 export const SPLASH_KEY = "typerush.splash";
 /** Lo que dura la entrada (components/season/SplashFiestas.tsx), con su salida. */
 export const SPLASH_MS = 2500;
-/**
- * La animación arranca este tiempo DESPUÉS del evento `load`: lo que tarda
- * MiniPay en quitar su propia pantalla de carga, que tapa la app hasta que la
- * página termina de cargar.
- */
+/** Nunca antes de este tiempo tras el evento `load`. */
 export const SPLASH_START_AFTER_LOAD_MS = 250;
-/** Tope: si `load` no llega (algún recurso colgado), arranca igual a los 6 s. */
-export const SPLASH_START_CAP_MS = 6000;
+/**
+ * Y nunca antes de este tiempo desde que se abrió la app (`performance.now()`
+ * cuenta desde el inicio de la navegación). MEDIDO en tres videos del iPhone de
+ * Juan (2026-12-18): la pantalla de carga de MiniPay queda opaca ~1,55 s y
+ * termina de irse ~1,7 s después de abrir, AUNQUE nuestra página ya haya
+ * cargado. Con solo la regla del `load`, el gorro caía escondido detrás.
+ */
+export const SPLASH_START_MIN_MS = 2000;
+/** Tope: si `load` no llega (algún recurso colgado), arranca igual a los 7 s. */
+export const SPLASH_START_CAP_MS = 7000;
 
 /** Del 1-dic al 10-ene, ambos incluidos (getMonth: 11 = diciembre). */
 export function inChristmasWindow(d: Date = new Date()): boolean {
@@ -42,11 +46,12 @@ export function inChristmasWindow(d: Date = new Date()): boolean {
  *     MiniPay). El gorro y el saludo, ocultos y SIN animación: no se pausan
  *     y reanudan, porque al reanudar Safari de iPhone a veces se saltaba la
  *     caída del gorro (globals.css lo explica).
- *   · `data-splash="run"`: al terminar de cargar la página (+250 ms), corren.
- *     ⚠️ No antes: MiniPay tapa la app con su pantalla de carga hasta el `load`,
- *     y en el teléfono de Juan (video del 2026-12-18) el gorro caía y el saludo
- *     se escribía ESCONDIDOS detrás; al quitarse MiniPay ya estaba todo hecho y
- *     la entrada se iba. Tope de 6 s por si `load` no llega.
+ *   · `data-splash="run"`: corren cuando se cumplen LAS DOS: la página terminó
+ *     de cargar (+250 ms) y pasaron 2 s desde que se abrió la app.
+ *     ⚠️ No antes: MiniPay tapa la app con su pantalla de carga ~1,7 s desde
+ *     que se abre (medido en tres videos del iPhone de Juan, 2026-12-18), y el
+ *     gorro caía ESCONDIDO detrás; al quitarse MiniPay ya estaba puesto. Tope
+ *     de 7 s por si `load` no llega.
  *   · `data-splash="out"`: a los SPLASH_MS de arrancar, o al primer toque; 300 ms
  *     en los que la capa sigue tapando, para que ese toque no caiga en un botón.
  */
@@ -60,7 +65,7 @@ export const SEASON_INIT_SCRIPT =
   `if(!sessionStorage.getItem('${SPLASH_KEY}')){sessionStorage.setItem('${SPLASH_KEY}','1');r.dataset.splash='1';` +
   `var e=function(){var v=r.dataset.splash;if(v==='1'||v==='run'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
   `var g=function(){if(r.dataset.splash==='1'){r.dataset.splash='run';setTimeout(e,${SPLASH_MS - 300})}};` +
-  `var s=function(){setTimeout(g,${SPLASH_START_AFTER_LOAD_MS})};` +
+  `var s=function(){var n=performance.now();setTimeout(g,Math.max(${SPLASH_START_AFTER_LOAD_MS},${SPLASH_START_MIN_MS}-n))};` +
   `document.readyState==='complete'?s():addEventListener('load',s);` +
   `setTimeout(g,${SPLASH_START_CAP_MS});` +
   `addEventListener('pointerdown',e,{capture:true,once:true})}}}catch(x){}`;

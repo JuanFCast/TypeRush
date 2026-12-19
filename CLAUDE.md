@@ -672,7 +672,10 @@ structure. Presentation only: no draw rule, contract, payment or database change
   ⚠️ **It waits for `load`.** MiniPay covers the app with its own loader until the page finishes
   loading; on Juan's phone (video, 2026-12-18) the whole animation ran hidden behind it and the intro
   appeared already finished and left. Now `data-splash="1"` shows it STILL (just the icon, like
-  MiniPay's loader), `"run"` starts the animation 250 ms after `load` (6 s cap), `"out"` closes it
+  MiniPay's loader), `"run"` starts the animation once BOTH hold: 250 ms after `load` AND 2 s after the
+  app opened (`performance.now()`; 7 s cap). The 2 s is MEASURED: in three videos MiniPay's loader
+  stays opaque ~1.55 s from opening and is gone at ~1.7 s even when our page had already loaded, so
+  `load` alone still dropped the hat behind it (fourth report). `"out"` closes it
   `SPLASH_MS` later. `tests/season.test.mjs` pins that order. ⚠️ In `"1"` the hat and greeting have
   NO animation at all (hidden, still) and get it only in `"run"`/`"out"`. Never pause-and-resume
   (`animation-play-state`): on iPhone Safari the resumed hat faded in without falling (third video).
