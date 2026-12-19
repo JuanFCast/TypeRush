@@ -259,6 +259,17 @@ export const es = {
   "result.entry_free": "Te queda tu intento gratis de hoy.",
   "result.entry_paid": "La siguiente carrera cuesta {amount}.",
   "result.see_ranking": "Ver el ranking de la ronda",
+  "result.see_ranking_short": "Ver ranking",
+  "result.change_challenge": "Cambiar de reto",
+  // Revancha desde el resultado: la boleta de "Jugar otra" (`lib/replayPitch.ts`).
+  "replay.cta": "Jugar otra",
+  "result.points_unit": "puntos",
+  "result.best_short": "Tu récord",
+  "replay.share": "El 80 % de cada entrada va al premio.",
+  "replay.lead.empty": "Aún no hay boletas: tu próxima partida pagada podría llevárselo todo.",
+  "replay.stub.would_one": "Pagando, {points} puntos te darían 1 boleta.",
+  "replay.stub.would": "Pagando, {points} puntos te darían {count} boletas.",
+  "replay.stub.rule": "Cada partida pagada te da de 1 a {max} boletas.",
   "result.back_home": "Volver al inicio",
 
   /* ------------------------------- Pago ---------------------------------- */
@@ -974,6 +985,16 @@ export const en: Record<MessageKey, string> = {
   "result.entry_free": "You still have today's free attempt.",
   "result.entry_paid": "The next race costs {amount}.",
   "result.see_ranking": "See the round ranking",
+  "result.see_ranking_short": "See ranking",
+  "result.change_challenge": "Change challenge",
+  "replay.cta": "Play again",
+  "result.points_unit": "points",
+  "result.best_short": "Your best",
+  "replay.share": "80% of every entry goes into the prize.",
+  "replay.lead.empty": "No tickets yet: your next paid race could take it all.",
+  "replay.stub.would_one": "Paid, {points} points would get you 1 ticket.",
+  "replay.stub.would": "Paid, {points} points would get you {count} tickets.",
+  "replay.stub.rule": "Each paid race earns 1 to {max} tickets.",
   "result.back_home": "Back to home",
 
   /* ------------------------------- Payment ------------------------------- */

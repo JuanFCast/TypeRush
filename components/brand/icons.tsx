@@ -87,11 +87,34 @@ export function ChevronRightIcon({ className = "" }: { className?: string }) {
  * sale como una línea negra: es el símbolo que el jugador tiene que reconocer
  * igual en el premio, en el ranking, en el resultado y en la explicación.
  */
-export function TicketIcon({ className = "" }: { className?: string }) {
+export function TicketIcon({
+  className = "",
+  ghost = false,
+}: {
+  className?: string;
+  /** Hueco de una boleta que aún no se tiene: solo el contorno punteado. */
+  ghost?: boolean;
+}) {
+  const outline =
+    "M3.5 1.5h23a2 2 0 0 1 2 2v3.2a3.4 3.4 0 0 0 0 6.6v3.2a2 2 0 0 1-2 2h-23a2 2 0 0 1-2-2v-3.2a3.4 3.4 0 0 0 0-6.6V3.5a2 2 0 0 1 2-2Z";
+  if (ghost) {
+    return (
+      <svg viewBox="0 0 30 20" className={className} aria-hidden>
+        <path
+          d={outline}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeDasharray="3 2.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 30 20" className={className} aria-hidden>
       <path
-        d="M3.5 1.5h23a2 2 0 0 1 2 2v3.2a3.4 3.4 0 0 0 0 6.6v3.2a2 2 0 0 1-2 2h-23a2 2 0 0 1-2-2v-3.2a3.4 3.4 0 0 0 0-6.6V3.5a2 2 0 0 1 2-2Z"
+        d={outline}
         fill="var(--color-celo)"
         stroke="var(--color-base-dark)"
         strokeWidth="1.8"

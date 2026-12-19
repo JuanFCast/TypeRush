@@ -6,6 +6,7 @@ import HomeLobby from "@/components/lobby/HomeLobby";
 import PlayV3Button from "@/components/PlayV3Button";
 import RaceScreen from "@/components/RaceScreen";
 import ResultScreen from "@/components/ResultScreen";
+import ReplayCta from "@/components/ReplayCta";
 import AppShell from "@/components/AppShell";
 import CountdownScreen from "@/components/CountdownScreen";
 import TapToStartScreen from "@/components/TapToStartScreen";
@@ -200,6 +201,15 @@ export default function Page() {
     begin();
   };
 
+  // Ronda por sorteo: ¿la carrera que acaba de terminar fue gratis o pagada?
+  // Lo leen el resultado y la boleta de "Jugar otra"; `null` fuera del sorteo.
+  const drawPlay: "free" | "paid" | null =
+    lastPlayWasFree === null || !isDrawRoundNow()
+      ? null
+      : lastPlayWasFree
+        ? "free"
+        : "paid";
+
   // Del resultado se vuelve SIEMPRE al mismo lobby: ya no hay una pantalla de
   // modos detrás. Solo se recupera la modalidad de la carrera recién jugada.
   const onBackToLobby = () => {
@@ -246,12 +256,24 @@ export default function Page() {
             isNewBest={isNewBest}
             onBackToLobby={onBackToLobby}
             modeId={getChallenge(challenge)?.modeId ?? mode}
-            drawPlay={
-              lastPlayWasFree === null || !isDrawRoundNow()
-                ? null
-                : lastPlayWasFree
-                  ? "free"
-                  : "paid"
+            drawPlay={drawPlay}
+            // Revancha en un toque, con el mismo idioma y reto (modelo
+            // nerdos.fun). El botón pregunta al CONTRATO si la siguiente es
+            // gratis o pagada, igual que en el lobby.
+            playCta={
+              <ReplayCta
+                mode={getChallenge(challenge)?.modeId ?? mode}
+                challengeId={challenge}
+                score={result.score}
+                played={drawPlay}
+                onReady={(r) => {
+                  const played = getChallenge(challenge)?.modeId ?? mode;
+                  // El lobby queda en lo que se está jugando, por si se vuelve.
+                  setMode(played);
+                  setChallengeId(challenge);
+                  beginV3Race({ ...r, challengeId: challenge });
+                }}
+              />
             }
           />
         </div>

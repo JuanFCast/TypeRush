@@ -26,6 +26,9 @@
   --color-celo: #fcff52;
   --color-celo-deep: #d4a900;
   --color-danger: #d43f54;
+  /* Error sobre el verde base oscuro (la boleta del resultado): el rojo de
+     arriba ahí da 3,4:1; este da 8:1. */
+  --color-danger-soft: #ffa3b0;
   --color-warn: #9a6700;
 
   --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
@@ -234,6 +237,40 @@ body {
   width: 0%;
   animation: result-arm 3.5s linear forwards;
 }
+
+/* Boleta del resultado ("Jugar otra", `ReplayCta`). El ÚNICO momento animado
+   de la pantalla: la boleta sube y las boletas que dio (o daría) la carrera
+   caen sobre el talón una a una, como un sello. Con movimiento reducido la
+   regla de más abajo deja todo en su sitio final al instante. */
+@keyframes ticket-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ticket-rise {
+  animation: ticket-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes ticket-stamp {
+  0% { opacity: 0; transform: scale(1.7); }
+  60% { opacity: 1; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.ticket-stamp {
+  animation: ticket-stamp 0.32s cubic-bezier(0.3, 0.7, 0.4, 1.2) both;
+}
+/* Muescas de la perforación: círculos del color de la página que la boleta
+   (con overflow hidden) recorta a la mitad en cada borde. */
+.ticket-perf::before,
+.ticket-perf::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--color-bg);
+}
+.ticket-perf::before { left: -28px; }
+.ticket-perf::after { right: -28px; }
 
 /* Confeti del nuevo récord: piezas que caen y giran (posición/retardo/color por
    variables CSS puestas en línea). Empiezan invisibles: sin animación no se ven. */

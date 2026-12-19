@@ -70,11 +70,19 @@ export default function PlayV3Button({
   mode,
   challengeId,
   onReady,
+  variant = "lobby",
 }: {
   mode: ModeId;
   challengeId: ChallengeId;
   /** La transacción está verificada y el texto listo: a jugar. */
   onReady: (r: { txHash: string; passage: string; wasFree: boolean }) => void;
+  /**
+   * `replay` = el botón vive DENTRO de la boleta oscura de la pantalla de
+   * resultado (`ReplayCta`, modelo nerdos.fun): dice "Jugar otra", el premio y
+   * las boletas ya los cuenta la boleta, y los colores son los del fondo oscuro.
+   * La firma, el pre-flight, el nombre y los errores son EXACTAMENTE los mismos.
+   */
+  variant?: "lobby" | "replay";
 }) {
   const { t, locale } = useI18n();
   const wallet = useWalletSession();
@@ -200,11 +208,14 @@ export default function PlayV3Button({
     ENTRY_CURRENCIES.find((c) => c.id === token) ?? ENTRY_CURRENCIES[0];
   const price = `${entryLabel(currency, locale)} ${getToken(token).symbol}`;
 
+  const replay = variant === "replay";
   const label =
     entryState === "free"
-      ? t("lobby.play_free")
+      ? t(replay ? "result.play_again" : "lobby.play_free")
       : entryState === "paid"
-        ? t("play.cta.paid", { amount: price })
+        ? replay
+          ? t("replay.cta")
+          : t("play.cta.paid", { amount: price })
         : t("common.checking");
 
   // En la ronda por sorteo se dice qué da cada partida JUSTO antes de pagarla.
@@ -314,8 +325,15 @@ export default function PlayV3Button({
       )}
 
       {needsName && (
-        <div className="flex flex-col gap-1.5 rounded-xl border border-brand bg-brand-soft p-3">
-          <label htmlFor="play-alias" className="text-sm font-bold text-brand-deep">
+        <div
+          className={`flex flex-col gap-1.5 rounded-xl border p-3 ${
+            replay ? "border-white/15 bg-white/5" : "border-brand bg-brand-soft"
+          }`}
+        >
+          <label
+            htmlFor="play-alias"
+            className={`text-sm font-bold ${replay ? "text-white" : "text-brand-deep"}`}
+          >
             {t("alias.gate.title")}
           </label>
           <input
@@ -334,7 +352,15 @@ export default function PlayV3Button({
             className="h-11 rounded-xl border border-line bg-surface px-3 text-base text-ink outline-none focus:border-brand"
           />
           <p
-            className={`text-xs ${nameError ? "text-danger" : "text-muted"}`}
+            className={`text-xs ${
+              nameError
+                ? replay
+                  ? "text-danger-soft"
+                  : "text-danger"
+                : replay
+                  ? "text-white/70"
+                  : "text-muted"
+            }`}
             aria-live="polite"
           >
             {nameError ? t(nameError, { min: String(ALIAS_MIN) }) : t("alias.gate.hint")}
@@ -342,12 +368,15 @@ export default function PlayV3Button({
         </div>
       )}
 
-      <p
-        aria-live="polite"
-        className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3 py-2 text-center text-sm font-bold text-ink"
-      >
-        {support}
-      </p>
+      {/* En la boleta el premio y las boletas ya están dichos: aquí sobraría. */}
+      {!replay && (
+        <p
+          aria-live="polite"
+          className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-3 py-2 text-center text-sm font-bold text-ink"
+        >
+          {support}
+        </p>
+      )}
 
       <button
         type="button"
@@ -359,10 +388,16 @@ export default function PlayV3Button({
           entryState === "checking" ||
           (needsName && nameDraft.trim().length < ALIAS_MIN)
         }
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep text-lg font-extrabold text-white shadow-pop transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+        className={
+          replay
+            ? // Sobre la boleta oscura: verde eléctrico con texto oscuro (8:1) y
+              // un canto inferior que se hunde al tocarlo, como una tecla.
+              "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-2 text-lg font-extrabold text-base-dark shadow-[0_4px_0_#019a62] transition active:translate-y-[3px] active:shadow-[0_1px_0_#019a62] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
+            : "flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep text-lg font-extrabold text-white shadow-pop transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+        }
       >
         {!stage && !waitingGas && !noWallet && (
-          <TypeRushBolt className="h-5 w-5" />
+          <TypeRushBolt className="h-5 w-5 shrink-0" />
         )}
         {stage
           ? t(PLAY_STAGE_KEY[stage])
@@ -371,11 +406,25 @@ export default function PlayV3Button({
             : noWallet
               ? t("v3.error.no_wallet")
               : label}
+        {/* El precio como ficha aparte: se lee de un vistazo, sin frase. */}
+        {replay && !stage && !waitingGas && !noWallet && entryState === "paid" && (
+          <span className="rounded-lg bg-base-dark/12 px-2 py-0.5 font-mono text-[0.95rem] font-extrabold tabular-nums">
+            {price}
+          </span>
+        )}
       </button>
+
+      {/* Debajo del botón, la verdad sobre esta entrada en una línea: la
+          gratis cuesta comisión de red; la pagada alimenta el premio. */}
+      {replay && entryState !== "checking" && !noWallet && (
+        <p className="text-center text-xs font-semibold text-white/70" aria-live="polite">
+          {entryState === "free" ? t("v3.entry.free") : t("replay.share")}
+        </p>
+      )}
 
       {error && (
         <div className="flex flex-col items-center gap-1.5" aria-live="polite">
-          <p className="text-center text-xs text-danger">
+          <p className={`text-center text-xs ${replay ? "text-danger-soft" : "text-danger"}`}>
             {t(error.key, error.vars)}
           </p>
           {needsDeposit && (
@@ -388,7 +437,9 @@ export default function PlayV3Button({
             <a
               href={MINIPAY_ADD_CASH}
               {...outboundLinkProps(inMiniPay)}
-              className="min-h-11 px-3 text-center text-sm font-bold text-brand-deep underline underline-offset-2"
+              className={`min-h-11 px-3 text-center text-sm font-bold underline underline-offset-2 ${
+                replay ? "text-white" : "text-brand-deep"
+              }`}
             >
               {t("funds.deposit")}
             </a>

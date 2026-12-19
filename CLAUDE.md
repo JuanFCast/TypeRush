@@ -668,6 +668,50 @@ structure. Presentation only: no draw rule, contract, payment or database change
   key drops, the hat lands on it, and "Happy holidays!" is TYPED while the key is pressed. The hat is
   Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers the clicks.
 
+### Play again from the result (2026-12-18) — nerdos.fun's replay loop
+
+Ten days after launch only **7.7 %** of TypeRush's player-days paid after the free race, against
+**57 %** on nerdos.fun (on-chain, Dec 9–18). The lobbies look alike; the difference was the result
+screen: nerdos offers "Play again" in one tap and talks about the prize, TypeRush sent you back to the
+lobby. Presentation only — no contract, payment, draw or database rule changed.
+
+- **The result screen is a TICKET** (design "A · La boleta", picked by Juan on 2026-12-18 out of
+  three mockups — he had rejected a first version of stacked green text boxes + flat button as
+  "como si no tuviera diseño"). Top: the achievement, compact — WPM big, the score as a rotated
+  yellow stamp, a 3–4 cell fact row (accuracy, errors, corrections, best; best only if > 0). Then
+  `ReplayCta`: a dark `bg-base-dark` ticket with the pot (electric green, same `usePrizePools` read
+  as `PrizePanel`), a clock chip, a perforation with real side notches (`.ticket-perf`), and the
+  stub: tickets this race earned (paid) or would have earned (free), and the play button.
+  Below it the free-race note and "Cambiar de reto" / "Ver ranking".
+- **Must fit 360×640** with header and bottom nav: "Jugar otra" ends at ~472 px of 570 available
+  (es/en, free/paid/record checked). The two text links can sit under the nav there and need a
+  scroll — accepted. Don't grow the ticket without re-checking that.
+- The button is the SAME `PlayV3Button` with `variant="replay"`: same mode and challenge, same
+  signature, pre-flight, alias gate and errors. In that variant it drops its own support line (the
+  ticket says it), turns electric green with dark text (8:1 on the dark ticket) plus a key-like
+  bottom edge, shows the price as a separate chip, and adds one line under it: "solo comisión de
+  red" (free) / "El 80 % de cada entrada va al premio" (paid). Errors on the dark ticket use
+  `--color-danger-soft` (`#ffa3b0`; plain danger is 3.4:1 there).
+- ⚠️ Before this, `ResultScreen` never received `entry` from `app/page.tsx`, so in production the CTA
+  always read "Volver al reto" and the "next race costs…" line never rendered.
+- **What the ticket says** (`lib/replayPitch.ts`, `tests/replay-pitch.test.mjs`): `ticketLead` —
+  "Aún no hay boletas: tu próxima partida pagada podría llevárselo todo" ONLY with a 0 actually read
+  from `/api/draw/today`, the count when there are some, nothing when unread. `ticketStub` — paid:
+  "¡Ganaste N boletas…" + "Llega a X puntos…"; free: "Pagando, 870 puntos te darían 2 boletas";
+  score 0: the 1-to-3 rule. Same `ticketsForScore` as the draw robot. No pot read → no figure
+  (pulse placeholder or the error with retry), never an invented amount.
+- **One animation**: the ticket rises (`.ticket-rise`) and the earned tickets drop onto the stub one
+  by one (`.ticket-stamp`). Reduced motion lands them in place instantly. Tickets use `TicketIcon`
+  (it gained `ghost` for the empty slots), never the emoji.
+- The arm delay is **1 s** with the replay CTA (3.5 s otherwise), while the ticket rises: enough for
+  the last keystroke not to land on the button. A stray tap only opens the wallet sheet, which still
+  needs confirming. The old centred layout remains for `ResultScreen` without `playCta`.
+- To screenshot it with a real payment button you need a wallet: a throwaway page with an inline
+  `window.ethereum` (`isMiniPay: true`, reads via forno, rejects every signature with 4001), a wallet
+  that already used today's free play, and `NEXT_PUBLIC_APP_ENV=production` (`.env.development.local`
+  overrides `.env.local`). Delete all of it afterwards.
+- Measure it a week later with the same on-chain funnel (paid ÷ player-days).
+
 ### English first (2026-12-10)
 
 Launch day: 731 of 741 players started in English; the Spanish pot got 1 paid race. So:

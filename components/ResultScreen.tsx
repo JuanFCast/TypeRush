@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { formatScore, Stats } from "@/lib/game";
 import { nextTicketAt, ticketsForScore } from "@/lib/draw";
 import { PAY_CURRENCIES, entryLabel } from "@/lib/gameV2";
@@ -12,6 +12,11 @@ import StatBlock from "./StatBlock";
 
 // Tiempo que los botones quedan bloqueados al terminar, para no tocarlos por error.
 const ARM_DELAY_MS = 3500;
+// Con "Jugar otra" la espera se acorta a lo justo para que el último toque sobre
+// el teclado (que se cierra al acabar) no caiga en el botón. Los 3,5 s frenaban
+// la revancha justo en el momento de más ganas. Un toque por error tampoco cobra
+// nada: abre la hoja de la wallet, que hay que confirmar.
+const REPLAY_ARM_DELAY_MS = 1000;
 
 /** Precio real de la siguiente entrada (la moneda de referencia es USDT). */
 function nextEntryLabel(locale: string): string {
@@ -55,6 +60,12 @@ type Props = {
    * robot; el servidor recalcula el puntaje, así que es una estimación fiel.
    */
   drawPlay?: "free" | "paid" | null;
+  /**
+   * La boleta de revancha (`ReplayCta`): si viene, la pantalla se arma
+   * alrededor de ella (el premio manda, "Jugar otra" va dentro) y volver al
+   * lobby pasa a ser "Cambiar de reto". Sin ella, todo queda como antes.
+   */
+  playCta?: ReactNode;
 };
 
 export default function ResultScreen({
@@ -65,30 +76,126 @@ export default function ResultScreen({
   entry = "checking",
   modeId,
   drawPlay = null,
+  playCta,
 }: Props) {
   const { t, locale } = useI18n();
-  // Botones bloqueados unos segundos: evita que el último tecleo rápido caiga
-  // sobre "Volver" justo al terminar la carrera.
+  // Botones bloqueados un momento: evita que el último tecleo rápido caiga
+  // sobre un botón justo al terminar la carrera.
   const [armed, setArmed] = useState(false);
+  const hasReplay = Boolean(playCta);
   useEffect(() => {
-    const t = setTimeout(() => setArmed(true), ARM_DELAY_MS);
+    const t = setTimeout(
+      () => setArmed(true),
+      hasReplay ? REPLAY_ARM_DELAY_MS : ARM_DELAY_MS,
+    );
     return () => clearTimeout(t);
-  }, []);
+  }, [hasReplay]);
+
+  const confetti = isNewBest && (
+    // Confeti solo en récord: piezas CSS puras, invisibles con reduced-motion.
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {CONFETTI.map((p, i) => (
+        <span
+          key={i}
+          className="confetti"
+          style={{ "--x": p.x, "--d": p.d, "--c": p.c } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+
+  // Con "Jugar otra" la pantalla es la BOLETA (maqueta A, escogida por Juan el
+  // 2026-12-18): el logro arriba y compacto, el premio como protagonista, y el
+  // botón dentro de la boleta. Todo cabe sin scroll en 360×640 (mínimo de
+  // MiniPay) con la cabecera y la barra inferior puestas.
+  if (hasReplay) {
+    const facts: { label: string; value: string }[] = [
+      { label: t("race.accuracy"), value: `${Math.round(result.accuracy * 100)} %` },
+      { label: t("race.errors"), value: String(result.errors) },
+      { label: t("result.corrections"), value: String(result.mistakes) },
+    ];
+    // Sin récord guardado no se pinta un 0: no hay nada que comparar.
+    if (best > 0) facts.push({ label: t("result.best_short"), value: formatScore(best, locale) });
+
+    return (
+      <div className="screen-in relative mx-auto flex w-full max-w-md flex-1 flex-col gap-3 [justify-content:safe_center]">
+        {confetti}
+
+        {/* El logro: la velocidad en grande y el puntaje como un sello. */}
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p
+              className={`text-xs font-semibold ${
+                isNewBest ? "font-extrabold text-brand-deep" : "text-muted"
+              }`}
+            >
+              {isNewBest ? t("result.new_best") : t("result.finished")}
+            </p>
+            <p className="mt-0.5 flex items-baseline gap-1.5">
+              <span className="font-mono text-[3.5rem] font-extrabold leading-[0.9] tracking-[-0.04em] tabular-nums text-brand-deep">
+                {result.wpm}
+              </span>
+              <span className="text-sm font-bold text-ink">{t("race.wpm")}</span>
+            </p>
+          </div>
+          <span className="-rotate-6 shrink-0">
+            <span className="success-pop block rounded-[14px] border-[2.5px] border-base-dark bg-celo px-3 pb-1.5 pt-1 text-center text-base-dark shadow-[3px_3px_0_var(--color-base-dark)]">
+              <span className="block font-mono text-2xl font-extrabold leading-none tabular-nums">
+                {formatScore(result.score, locale)}
+              </span>
+              <span className="text-[0.7rem] font-bold">{t("result.points_unit")}</span>
+            </span>
+          </span>
+        </div>
+
+        <dl
+          className="grid gap-1.5"
+          style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}
+        >
+          {facts.map((f) => (
+            <div
+              key={f.label}
+              className="flex flex-col-reverse items-center rounded-[10px] border border-line bg-surface2 px-0.5 py-1.5 text-center"
+            >
+              <dt className="w-full truncate text-[0.625rem] font-semibold tracking-[-0.01em] text-muted">{f.label}</dt>
+              <dd className="font-mono text-[0.95rem] font-extrabold tabular-nums text-ink">
+                {f.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* Bloqueado un instante (ver REPLAY_ARM_DELAY_MS), mientras la boleta
+            sube: `inert` lo saca del toque, del foco y de los lectores. */}
+        <div inert={!armed}>{playCta}</div>
+
+        {drawPlay === "free" && (
+          <p className="text-center text-xs leading-snug text-muted">{t("result.draw_free")}</p>
+        )}
+
+        <div className="-mt-1 flex items-center justify-center gap-6">
+          <button
+            type="button"
+            onClick={onBackToLobby}
+            disabled={!armed}
+            className="min-h-11 text-sm font-bold text-brand-deep underline underline-offset-[3px] disabled:opacity-40"
+          >
+            {t("result.change_challenge")}
+          </button>
+          <Link
+            href={modeId ? `/ranking?mode=${modeId}` : "/ranking"}
+            className="flex min-h-11 items-center text-sm font-bold text-brand-deep underline underline-offset-[3px]"
+          >
+            {t("result.see_ranking_short")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="screen-in relative flex flex-1 flex-col items-center justify-center text-center">
-      {/* Confeti solo en récord: piezas CSS puras, invisibles con reduced-motion. */}
-      {isNewBest && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          {CONFETTI.map((p, i) => (
-            <span
-              key={i}
-              className="confetti"
-              style={{ "--x": p.x, "--d": p.d, "--c": p.c } as CSSProperties}
-            />
-          ))}
-        </div>
-      )}
+      {confetti}
 
       {isNewBest ? (
         <div className="success-pop mb-3 rounded-full border border-brand/30 bg-brand-soft px-4 py-1.5 text-sm font-bold text-brand-deep">
