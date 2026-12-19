@@ -18,7 +18,7 @@ export const SEASON_EVENT = "typerush-season";
 /** sessionStorage: la entrada "¡Felices fiestas!" ya se vio en esta sesión. */
 export const SPLASH_KEY = "typerush.splash";
 /** Lo que dura la entrada (components/season/SplashFiestas.tsx), con su salida. */
-export const SPLASH_MS = 3000;
+export const SPLASH_MS = 2200;
 
 /** Del 1-dic al 10-ene, ambos incluidos (getMonth: 11 = diciembre). */
 export function inChristmasWindow(d: Date = new Date()): boolean {

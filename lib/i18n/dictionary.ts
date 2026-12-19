@@ -165,10 +165,7 @@ export const es = {
   /* ------------------- Tarjeta del reto diario (Jugar) ------------------- */
   "play.tag": "Reto diario",
   "play.title": "Carrera de {seconds} segundos",
-  "play.support":
-    "Escribe el texto exacto antes de que se acabe el tiempo. El puntaje más alto al cierre se lleva el pozo.",
-  "play.support_draw":
-    "Escribe el texto exacto antes de que se acabe el tiempo. Cada partida pagada te da de 1 a {max} boletas para el sorteo de hoy: a más puntaje, más boletas.",
+  "play.intro": "Reto diario: escribe el texto exacto contra el reloj.",
   "play.prize.preparing": "Preparando el premio de hoy…",
   "play.prize.error": "No pudimos leer el premio de hoy.",
   "play.prize.retry": "Reintentar",
@@ -181,7 +178,7 @@ export const es = {
   "play.entry.paid_draw":
     "Entrada {amount} · te da de 1 a {max} boletas · el 80 % va al premio",
   "play.entry.practice": "Partida de práctica, sin premio",
-  "play.cta.paid": "Jugar por {amount}",
+  "play.cta": "Jugar",
   "play.howto": "Cómo jugar",
   "entry.title": "¿Con qué quieres pagar?",
   "entry.sub": "Tu entrada entra al pozo de hoy. El #1 al cierre se lo lleva.",
@@ -892,10 +889,7 @@ export const en: Record<MessageKey, string> = {
   /* ------------------- Daily challenge card (Play) ----------------------- */
   "play.tag": "Daily challenge",
   "play.title": "{seconds}-second race",
-  "play.support":
-    "Type the exact text before time runs out. The highest score at closing time takes the pot.",
-  "play.support_draw":
-    "Type the exact text before time runs out. Every paid race earns 1 to {max} tickets for today's draw: the higher your score, the more tickets.",
+  "play.intro": "Daily challenge: type the exact text against the clock.",
   "play.prize.preparing": "Getting today's prize ready…",
   "play.prize.error": "We couldn't read today's prize.",
   "play.prize.retry": "Try again",
@@ -908,7 +902,7 @@ export const en: Record<MessageKey, string> = {
   "play.entry.paid_draw":
     "Entry {amount} · earns 1 to {max} tickets · 80% goes to the prize",
   "play.entry.practice": "Practice race, no prize",
-  "play.cta.paid": "Play for {amount}",
+  "play.cta": "Play",
   "play.howto": "How to play",
   "entry.title": "How do you want to pay?",
   "entry.sub": "Your entry goes into today's pot. The #1 at closing takes it.",

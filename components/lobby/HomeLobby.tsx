@@ -26,8 +26,8 @@ type Props = {
 
 /**
  * Lobby de Jugar: la app abre directamente en el reto del día, no en una
- * portada de marketing. Una sola tarjeta autosuficiente (premio, modalidad,
- * reto, entrada, CTA y top 3) y el tutorial encima la primera vez.
+ * portada de marketing. Una sola unidad (premio, idioma, reto, botón y top 3,
+ * con la boleta de `PrizeTicket`) y el tutorial encima la primera vez.
  */
 export default function HomeLobby({ playCta, ...card }: Props) {
   const [howTo, setHowTo] = useState(false);
@@ -70,6 +70,7 @@ export default function HomeLobby({ playCta, ...card }: Props) {
         draw={draw}
         tickets={tickets}
         onShowHowTo={() => setHowTo(true)}
+        onShowDraw={() => setDrawHow(true)}
       >
         <LeaderboardPreview modeId={card.modeId} tickets={tickets} />
       </DailyChallengeCard>

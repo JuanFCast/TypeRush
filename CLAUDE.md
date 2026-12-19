@@ -60,7 +60,7 @@ app/
   terminos/page.tsx · privacidad/page.tsx — ToS + Privacy (server, es/en, no client JS)
 components/
   lobby/HomeLobby · DailyChallengeCard · LeaderboardPreview · HowToPlay
-  draw/PrizePanel · DrawExplainer · DrawHolders · DrawProof — the pot and its draw, explained
+  draw/PrizeTicket · PrizePanel · DrawExplainer · DrawHolders · DrawProof — the pot and its draw, explained
   season/SplashFiestas · Snow · SeasonToggle · SeasonSync — Christmas mode
                  — Jugar: ONE daily-challenge card (prize, mode, challenge, PlayV3Button, top 3)
   brand/BrandLockup · TypeRushBolt · icons — logo, wordmark and the SVG icon set
@@ -664,9 +664,13 @@ structure. Presentation only: no draw rule, contract, payment or database change
   else is CSS at the end of `globals.css`: key logo with Santa hat (`content: url()`), hat on the race
   bolt and Perfil avatar, lights on the prize, holly on cards, snow (mounted by `AppShell` only with
   `chrome`, so never during a race). Toggle in Perfil (`SeasonToggle`), `?navidad=1|0` forces it.
-- **Intro** (`SplashFiestas`, server component, zero JS, once per session, 3 s, tap to skip): the logo
-  key drops, the hat lands on it, and "Happy holidays!" is TYPED while the key is pressed. The hat is
-  Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers the clicks.
+- **Intro** (`SplashFiestas`, server component, zero JS, once per session, `SPLASH_MS` 2.2 s, tap to
+  skip). Redone 2026-12-18 — Juan found the full-screen green one with a half-width key "huge, no
+  design". It now CONTINUES MiniPay's own loading screen: same background (`#f3f2ef`) and our icon on
+  the same light tile, same size and place MiniPay leaves it (measured on a real capture: 19.6 % of the
+  width, dead centre). The hat drops onto it, the key dips, and "Happy holidays!" is typed small below.
+  The hat is Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers
+  the clicks.
 
 ### Play again from the result (2026-12-18) — nerdos.fun's replay loop
 
@@ -711,6 +715,28 @@ lobby. Presentation only — no contract, payment, draw or database rule changed
   that already used today's free play, and `NEXT_PUBLIC_APP_ENV=production` (`.env.development.local`
   overrides `.env.local`). Delete all of it afterwards.
 - Measure it a week later with the same on-chain funnel (paid ÷ player-days).
+
+### The home is the ticket too (2026-12-18)
+
+After the result screen, Juan asked for the same design on Jugar: the play button sat below the fold
+(tag, title, paragraph, prize, two option groups, then the button). He picked **"B · Todo en la
+boleta"** out of two mockups. Presentation only — no contract, payment, draw or database change.
+
+- **`components/draw/PrizeTicket.tsx`** is the ticket both screens share: prize label, clock chip,
+  pot, the "tickets in play" line, the perforation, and a STUB (`children`). Jugar's stub holds the
+  language segmented control, the challenge chips (one row, scrolls sideways) and the play button;
+  the result's stub holds the race's tickets and "Jugar otra". `PrizePanel` stays for `/ranking`.
+- `DailyChallengeCard` lost its white card, the uppercase tag and the long paragraph: a two-line
+  intro ("Reto diario: …", which the e2e suites look for) with a "?" button for the tutorial, the
+  ticket, then "¿Cómo funciona el sorteo?" (opened from `HomeLobby`, which owns the explainer).
+- Language shows as an `EN`/`ES` code badge, not a flag emoji (each phone draws those its own way).
+- `PlayV3Button` is now ALWAYS on the dark ticket: one style (`TICKET_BUTTON`, electric green, dark
+  text, key-like edge), price as a chip, the entry line small under the button. The name gate is
+  compact (label + input; the hint only shows on error) so a first-time player — free play, no
+  alias, the most common case — still sees the button at 360×640: it ends at 545 px of 570.
+  Measured: returning player 473 px. Re-measure if you add anything to the stub.
+- Lost on purpose: the Christmas lights and holly on the lobby card (they added height). The hat on
+  the logo and the snow stay.
 
 ### English first (2026-12-10)
 
