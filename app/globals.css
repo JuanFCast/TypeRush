@@ -525,15 +525,23 @@ html[data-splash="out"] .splash-fiestas {
   100% { transform: none; }
 }
 
+/* La caja que CAE (un <span>, ver el aviso en SplashFiestas.tsx: Safari de
+   iPhone no mueve un <svg> raíz animado) y, dentro, el dibujo. */
 .sp-hat {
   position: absolute;
   top: -2%;
   left: 10%;
+  display: block;
   width: 54%;
+  transform: rotate(-14deg);
+  animation: sp-hat 0.5s cubic-bezier(0.4, 0, 0.5, 1) 0.15s both;
+  will-change: transform, opacity;
+}
+.sp-hat-art {
+  display: block;
+  width: 100%;
   height: auto;
   overflow: visible;
-  transform: rotate(-14deg);
-  animation: sp-hat 0.45s cubic-bezier(0.4, 0, 0.5, 1) 0.15s both;
 }
 @keyframes sp-hat {
   0% { opacity: 0; transform: translateY(-45vh) rotate(10deg); }

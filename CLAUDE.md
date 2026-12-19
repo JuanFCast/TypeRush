@@ -674,6 +674,9 @@ structure. Presentation only: no draw rule, contract, payment or database change
   appeared already finished and left. Now `data-splash="1"` shows it STILL (animations paused = just
   the icon, like MiniPay's loader), `"run"` starts them 250 ms after `load` (6 s cap), `"out"` closes
   it `SPLASH_MS` later. `tests/season.test.mjs` pins that order.
+  ⚠️ **What falls is a `<span class="sp-hat">`, not the `<svg>`.** iPhone Safari (MiniPay's webview)
+  ignored the animated `transform` on the root `<svg>` and only animated its opacity: the hat faded in
+  already in place (second video, 2026-12-18). Chrome moves both, so desktop checks can't catch this.
   The hat is Avíspate's ChatGPT drawing. e2e contexts preset `typerush.navidad=off` so nothing covers
   the clicks.
 
